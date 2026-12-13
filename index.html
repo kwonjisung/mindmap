@@ -299,6 +299,14 @@ button{font:inherit;color:inherit}
 #dropHint{position:fixed;inset:0;z-index:60;background:rgba(10,14,20,.35);display:grid;place-items:center;pointer-events:none}
 #dropHint div{background:var(--surface);color:var(--ink);border:2px dashed var(--ink);border-radius:20px;padding:28px 36px;font-size:18px;font-weight:600;display:grid;gap:6px;text-align:center}
 #dropHint span{font-size:13px;font-weight:400;color:var(--muted)}
+#photoPop{width:220px}
+#photoPop .seg{display:flex;margin-bottom:10px}
+#photoPop .seg button{flex:1}
+.photoacts{display:grid;gap:2px}
+.photoacts .btn{justify-content:flex-start;width:100%}
+#photoViewer{position:fixed;inset:0;z-index:70;background:rgba(8,10,14,.86);display:grid;place-items:center;gap:10px;padding:24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px));cursor:zoom-out}
+#photoViewer img{max-width:100%;max-height:calc(100vh - 90px);border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#photoViewer span{color:#fff;opacity:.7;font-size:13px}
 #editor{position:fixed;z-index:15;border:2px solid var(--sel);border-radius:8px;background:var(--surface);color:var(--ink);padding:2px 8px;outline:none;text-align:center}
 #toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--topB, 76px) + 8px);z-index:40;background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:12px;font-size:14px;max-width:calc(100% - 32px);box-shadow:var(--shadow)}
 #printBox{display:none}
@@ -357,6 +365,7 @@ button{font:inherit;color:inherit}
     <button class="btn" id="addSibBtn" title="같은 단계 가지 추가 (Enter)"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="12" height="6" rx="3"/><path d="M10 14v6m-3-3h6"/></svg><span class="lbl">형제</span></button>
     <span class="sep"></span>
     <button class="btn" id="editBtn" title="글자 고치기 (F2)"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span class="lbl">편집</span></button>
+    <button class="btn" id="photoBtn" title="사진 붙이기 (사진을 Ctrl+V 하거나 가지 위에 끌어다 놓아도 돼요)"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8"/></svg><span class="lbl">사진</span></button>
     <button class="btn" id="emojiBtn" title="이모지"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1.8 2 5.2 2 7 0"/><path d="M9 10h.01M15 10h.01" stroke-width="2.6"/></svg><span class="lbl">이모지</span></button>
     <button class="btn" id="foldBtn" title="하위 가지 접기 (-) · 펼치기 (+)"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12h7"/><path id="foldPlus" d="M12 8.5v7"/></svg><span class="lbl" id="foldLbl">접기</span></button>
     <button class="btn" id="colorBtn" title="가지 색"><svg viewBox="0 0 24 24"><path d="M12 3.5c3.5 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2.5-6 6-10z"/></svg><span class="lbl">색</span></button>
@@ -378,6 +387,18 @@ button{font:inherit;color:inherit}
   <button class="btn" id="zoomIn" aria-label="확대"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
   <button class="btn" id="fitBtn" title="전체 보기" aria-label="전체 보기"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div>
+
+<div id="photoPop" class="pop" hidden>
+  <div class="poplabel">사진 크기</div>
+  <div class="seg sm" id="photoSize" role="group" aria-label="사진 크기"><button data-v="s">작게</button><button data-v="m">보통</button><button data-v="l">크게</button></div>
+  <div class="photoacts">
+    <button class="btn" id="photoView">크게 보기</button>
+    <button class="btn" id="photoChange">바꾸기</button>
+    <button class="btn danger" id="photoRemove">빼기</button>
+  </div>
+</div>
+<input type="file" id="photoIn" accept="image/*" hidden>
+<div id="photoViewer" hidden><img id="photoBig" alt=""><span>눌러서 닫기</span></div>
 
 <div id="emojiPop" class="pop" hidden>
   <div class="tabs" id="emoTabs" role="tablist"></div>
@@ -824,12 +845,41 @@ function ensureFont(f){
   return Promise.all(f.w.map(w => document.fonts.load(`${w} 20px "${f.family}"`, '가A'))).catch(() => {});
 }
 const label = n => (n.emoji ? n.emoji + ' ' : '') + (n.text || ' ');
+const IMG_MAX = {s: 90, m: 150, l: 230};
 function geom(n){
   const d = depth(n), st = styleFor(d);
   mctx.font = st.font;
-  const w = Math.max(mctx.measureText(label(n)).width + st.px*2, d===0 ? 120 : 40);
-  const h = st.size*1.2 + st.py*2;
-  return {x:n.x, y:n.y, w, h, d, st};
+  const tw = mctx.measureText(label(n)).width + st.px*2, th = st.size*1.2 + st.py*2;
+  let w = Math.max(tw, d===0 ? 120 : 40), h = th, ty = n.y, img = null;
+  const meta = n.img && state.images && state.images[n.img.id] ? n.img : null;
+  if (meta){
+    const m = IMG_MAX[n.img.size || 'm'] || 150, r = Math.min(m / meta.w, m / meta.h);
+    const iw = Math.round(meta.w * r), ih = Math.round(meta.h * r), pad = st.kind === 'line' ? 0 : 10;
+    w = Math.max(w, iw + pad*2); h = th + ih + pad + 4;
+    const top = n.y - h/2;
+    img = {x: n.x - iw/2, y: top + pad, w: iw, h: ih};
+    ty = top + pad + ih + 4 + th/2;
+  }
+  return {x:n.x, y:n.y, w, h, d, st, th, ty, img};
+}
+/* photos: kept once per map in state.images (data URLs), drawn from a decoded-image cache */
+const IMG_CACHE = new Map();
+function photoOf(id){
+  const src = state.images && state.images[id]; if (!src) return null;
+  let im = IMG_CACHE.get(src);
+  if (!im){ im = new Image(); im.onload = () => redraw(); im.src = src; IMG_CACHE.set(src, im); }
+  return im.complete && im.naturalWidth ? im : null;
+}
+function photosReady(){
+  const srcs = Object.values(state.images || {});
+  return Promise.all(srcs.map(src => { let im = IMG_CACHE.get(src); if (!im){ im = new Image(); im.src = src; IMG_CACHE.set(src, im); } return im.decode ? im.decode().catch(() => {}) : Promise.resolve(); }));
+}
+function drawPhoto(c, n, g){
+  if (!g.img) return;
+  const im = photoOf(n.img.id), b = g.img;
+  c.save(); rr(c, b.x, b.y, b.w, b.h, 8); c.clip();
+  if (im) c.drawImage(im, b.x, b.y, b.w, b.h); else { c.fillStyle = 'rgba(127,127,127,.25)'; c.fillRect(b.x, b.y, b.w, b.h); }
+  c.restore();
 }
 
 /* ---------- drawing ---------- */
@@ -908,14 +958,17 @@ function drawScene(c, th, opts){
     const g = G.get(n.id), st = g.st;
     c.font = st.font; c.textAlign = 'center'; c.textBaseline = 'middle';
     if (st.kind==='root'){
-      rr(c, g.x-g.w/2, g.y-g.h/2, g.w, g.h, g.h/2); c.fillStyle = th.root; c.fill();
-      c.fillStyle = textOn(th.root); c.fillText(label(n), g.x, g.y+1);
+      rr(c, g.x-g.w/2, g.y-g.h/2, g.w, g.h, g.img ? 18 : g.h/2); c.fillStyle = th.root; c.fill();
+      drawPhoto(c, n, g); c.font = st.font;
+      c.fillStyle = textOn(th.root); c.fillText(label(n), g.x, g.ty+1);
     } else if (st.kind==='pill'){
       const col = colorOf(n);
-      rr(c, g.x-g.w/2, g.y-g.h/2, g.w, g.h, g.h/2); c.fillStyle = col; c.fill();
-      c.fillStyle = textOn(col); c.fillText(label(n), g.x, g.y+1);
+      rr(c, g.x-g.w/2, g.y-g.h/2, g.w, g.h, g.img ? 16 : g.h/2); c.fillStyle = col; c.fill();
+      drawPhoto(c, n, g); c.font = st.font;
+      c.fillStyle = textOn(col); c.fillText(label(n), g.x, g.ty+1);
     } else {
-      c.fillStyle = th.ink; c.fillText(label(n), g.x, g.y);
+      drawPhoto(c, n, g); c.font = st.font;
+      c.fillStyle = th.ink; c.fillText(label(n), g.x, g.ty);
       c.beginPath(); c.moveTo(g.x-g.w/2, g.y+g.h/2); c.lineTo(g.x+g.w/2, g.y+g.h/2);
       c.strokeStyle = colorOf(n); c.lineWidth = 2.6; c.lineCap = 'round'; c.stroke();
     }
@@ -929,7 +982,7 @@ function drawScene(c, th, opts){
     }
     if (opts.selection){
       const ring = (dash) => {
-        rr(c, g.x-g.w/2-6, g.y-g.h/2-6, g.w+12, g.h+12, st.kind==='line' ? 10 : (g.h+12)/2);
+        rr(c, g.x-g.w/2-6, g.y-g.h/2-6, g.w+12, g.h+12, st.kind==='line' || g.img ? 14 : (g.h+12)/2);
         c.setLineDash(dash ? [6/view.k, 4/view.k] : []); c.lineWidth = 2/view.k; c.strokeStyle = th.sel; c.stroke(); c.setLineDash([]);
       };
       if (n.id === sel && !editing) ring(false);
@@ -1076,7 +1129,13 @@ function removeNode(id){
     for (const i of subtreeIds(id)) delete state.nodes[i];
     if (!state.nodes[state.root]) state.root = tops()[0].id;
     sel = n.parent || state.root;
+    prunePhotos();
   });
+}
+function prunePhotos(){
+  if (!state.images) return;
+  const used = new Set(Object.values(state.nodes).filter(x => x.img).map(x => x.img.id));
+  for (const k of Object.keys(state.images)) if (!used.has(k)) delete state.images[k];
 }
 
 /* ---------- auto layout ---------- */
@@ -1350,7 +1409,12 @@ function endPointer(e){
       undoStack.push(d.before); redoStack.length = 0; afterChange();
     } else {
       const now = performance.now();
-      if (lastTap.id === d.id && now - lastTap.t < 380){ startEdit(d.id, false); lastTap = {id:null,t:0}; }
+      if (lastTap.id === d.id && now - lastTap.t < 380){
+        // double-tap on the photo opens it large; anywhere else edits the text
+        const wp = toWorld(e.clientX, e.clientY), gi = geom(N(d.id)).img;
+        if (gi && wp.x >= gi.x && wp.x <= gi.x + gi.w && wp.y >= gi.y && wp.y <= gi.y + gi.h) openPhoto(d.id); else startEdit(d.id, false);
+        lastTap = {id:null,t:0};
+      }
       else lastTap = {id:d.id, t:now};
     }
   } else if (!d.moved){ sel = null; syncUI(); redraw(); }
@@ -1382,9 +1446,9 @@ function positionEditor(){
   const n = N(editing.id); if (!n) return;
   const g = geom(n), k = view.k;
   ed.style.font = g.st.font.replace(/(\d+(?:\.\d+)?)px/, (m, p) => (p*k) + 'px');
-  const w = Math.max(g.w*k + 40, 160), h = g.h*k + 8;
+  const w = Math.max(g.w*k + 40, 160), h = g.th*k + 8;
   ed.style.width = w + 'px'; ed.style.height = h + 'px';
-  ed.style.left = (g.x*k + view.x - w/2) + 'px'; ed.style.top = (g.y*k + view.y - h/2) + 'px';
+  ed.style.left = (g.x*k + view.x - w/2) + 'px'; ed.style.top = (g.ty*k + view.y - h/2) + 'px';
 }
 function commitEdit(cancel){
   if (!editing) return;
@@ -1425,6 +1489,7 @@ window.addEventListener('keydown', e => {
   if (e.shiftKey && !mod && (e.key === '!' || e.code === 'Digit1')){ e.preventDefault(); fit(); return; }
   if (!$('startWrap').hidden){ if (e.key === 'Escape' && canResume) closeStart(); return; }
   if (!$('anaWrap').hidden){ if (e.key === 'Escape') closeAnalysis(); return; }
+  if (!$('photoViewer').hidden){ if (e.key === 'Escape') $('photoViewer').hidden = true; return; }
   if (!$('impWrap').hidden){ if (e.key === 'Escape') closeImport(); return; }
   if (!$('histWrap').hidden){ if (e.key === 'Escape') closeHistory(); return; }
   if (!$('sheetWrap').hidden){ if (e.key === 'Escape') closeSheet(); return; }
@@ -1665,7 +1730,7 @@ $('zoomIn').onclick = () => zoomAt(1.2, cv.clientWidth/2, cv.clientHeight/2);
 $('zoomOut').onclick = () => zoomAt(1/1.2, cv.clientWidth/2, cv.clientHeight/2);
 $('fitBtn').onclick = fit;
 
-function closePops(){ for (const id of ['emojiPop','colorPop','menuPop','fontPop','keysPop','shapePop','themePop']) $(id).hidden = true; }
+function closePops(){ for (const id of ['emojiPop','colorPop','menuPop','fontPop','keysPop','shapePop','themePop','photoPop']) $(id).hidden = true; }
 
 // branch shapes
 const SHAPE_ICONS = {
@@ -1758,7 +1823,7 @@ function openPop(pop, anchor, alignRight){
   p.style.left = left + 'px'; p.style.top = top + 'px';
 }
 document.addEventListener('pointerdown', e => {
-  if (e.target.closest('.pop') || e.target.closest('#emojiBtn,#colorBtn,#menuBtn,#fontBtn,#keysBtn,#themeBtn,#layoutBtn,#histBtn') || e.target === cv) return;
+  if (e.target.closest('.pop') || e.target.closest('#emojiBtn,#colorBtn,#menuBtn,#fontBtn,#keysBtn,#themeBtn,#layoutBtn,#histBtn,#photoBtn') || e.target === cv) return;
   closePops();
 });
 
@@ -2595,7 +2660,13 @@ window.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); 
 window.addEventListener('drop', e => {
   if (!hasFiles(e)) return;
   e.preventDefault(); dragDepth = 0; $('dropHint').hidden = true;
-  impReadFile(e.dataTransfer.files[0]);
+  const f = e.dataTransfer.files[0];
+  if (f && /^image\//.test(f.type)){
+    if (!$('startWrap').hidden || !$('impWrap').hidden){ toast('사진은 맵 화면에서 가지 위에 놓아 주세요'); return; }
+    const w = toWorld(e.clientX, e.clientY);
+    photoToBranch(f, hit(w.x, w.y) || sel); return;
+  }
+  impReadFile(f);
 });
 
 /* --- paste anywhere: a list, JSON or OPML opens the import window filled in --- */
@@ -2603,6 +2674,8 @@ document.addEventListener('paste', e => {
   const tag = (e.target.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return;
   const cd = e.clipboardData; if (!cd) return;
+  const pic = [...(cd.files || [])].find(f => /^image\//.test(f.type));
+  if (pic && $('startWrap').hidden && $('impWrap').hidden){ e.preventDefault(); photoToBranch(pic, sel); return; }
   if (cd.files && cd.files.length && /\.(json|md|markdown|txt|opml|xml)$/i.test(cd.files[0].name)){ e.preventDefault(); impReadFile(cd.files[0]); return; }
   const t = cd.getData('text/plain'); if (!t || !t.trim()) return;
   let d = null; try { d = impDetect(t); } catch(err){}
@@ -2623,6 +2696,75 @@ window.saenggakgaji = Object.freeze({
   toMarkdown: () => mapToMarkdown(),
   _test: {detect: impDetect, toState: impToState, stats: impStats, nodes: () => Object.values(state.nodes).map(n => ({id: n.id, text: n.text, emoji: n.emoji, parent: n.parent})), select: id => { sel = id; syncUI(); redraw(); }}
 });
+
+
+/* ---------- photos on branches ---------- */
+// shrink to at most 900px on the long edge (JPEG, white behind transparency) so maps stay light to save
+function photoData(file){
+  return new Promise((res, rej) => {
+    if (!file || !/^image\//.test(file.type)){ rej('type'); return; }
+    if (file.size > 25*1024*1024){ rej('big'); return; }
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      URL.revokeObjectURL(url);
+      let max = 900, out, w, h;
+      for (let i = 0; i < 3; i++){
+        const r = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+        w = Math.max(1, Math.round(im.naturalWidth * r)); h = Math.max(1, Math.round(im.naturalHeight * r));
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const x = c.getContext('2d'); x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+        out = c.toDataURL('image/jpeg', 0.82);
+        if (out.length < 450000) break;
+        max = Math.round(max * 0.7);
+      }
+      res({src: out, w, h});
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej('decode'); };
+    im.src = url;
+  });
+}
+async function photoToBranch(file, id){
+  if (!id || !N(id)){ toast('사진을 붙일 가지를 먼저 선택해 주세요'); return; }
+  try {
+    const p = await photoData(file), n = N(id);
+    mutate(() => {
+      if (!state.images) state.images = {};
+      const key = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      state.images[key] = p.src;
+      n.img = {id: key, w: p.w, h: p.h, size: (n.img && n.img.size) || 'm'};
+      prunePhotos(); sel = id;
+    });
+    ensureVisible(id);
+    toast(`'${N(id).text}'에 사진을 붙였어요`);
+  } catch(e){
+    toast(e === 'big' ? '25MB보다 큰 사진은 붙일 수 없어요' : e === 'type' ? '사진 파일만 붙일 수 있어요' : '이 사진을 읽지 못했어요. JPG나 PNG로 시도해 주세요.');
+  }
+}
+function syncPhotoPop(){
+  const n = sel && N(sel); if (!n || !n.img) return;
+  $('photoSize').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (n.img.size || 'm')));
+}
+$('photoBtn').onclick = e => {
+  const n = sel && N(sel); if (!n) return;
+  if (!n.img){ closePops(); $('photoIn').click(); return; }
+  syncPhotoPop(); openPop('photoPop', e.currentTarget);
+};
+$('photoIn').onchange = () => { const f = $('photoIn').files[0]; $('photoIn').value = ''; if (f) photoToBranch(f, sel); };
+$('photoSize').querySelectorAll('button').forEach(b => b.onclick = () => {
+  const n = sel && N(sel); if (!n || !n.img) return;
+  mutate(() => { n.img.size = b.dataset.v; }); syncPhotoPop();
+});
+$('photoChange').onclick = () => { closePops(); $('photoIn').click(); };
+$('photoRemove').onclick = () => {
+  const n = sel && N(sel); if (!n || !n.img) return;
+  closePops(); mutate(() => { delete n.img; prunePhotos(); }); toast('사진을 뺐어요');
+};
+function openPhoto(id){
+  const n = N(id); if (!n || !n.img || !state.images[n.img.id]) return;
+  $('photoBig').src = state.images[n.img.id]; $('photoBig').alt = n.text; $('photoViewer').hidden = false;
+}
+$('photoView').onclick = () => { closePops(); openPhoto(sel); };
+$('photoViewer').onclick = () => { $('photoViewer').hidden = true; };
 
 /* ---------- export ---------- */
 const exp = {fmt:'png', paper:'a4', bg:'white', split:0};
@@ -2792,6 +2934,7 @@ function buildPdf(){
 $('saveBtn').onclick = async () => {
   const btn = $('saveBtn'); btn.disabled = true;
   try {
+    await photosReady();
     if (exp.fmt === 'png'){
       const c = renderExport(exportScale(), {title:$('withTitle').checked, bg: exp.bg === 'white'});
       await saveFile(fileBase() + '.png', await canvasBlob(c));
