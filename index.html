@@ -271,6 +271,33 @@ button{font:inherit;color:inherit}
 .anacards div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:4px;align-content:start}
 .anacards strong{font-size:14px}
 .anacards p{margin:0;font-size:13px;color:var(--muted);line-height:1.55;word-break:keep-all}
+.impcard{display:flex;gap:12px;align-items:center;text-align:left;border:1px dashed var(--line);background:transparent;border-radius:16px;padding:12px 14px;cursor:pointer;color:var(--ink);font:inherit}
+.impcard:hover{border-color:var(--ink)}
+.impcard:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+.impcard strong{display:block;font-size:15px;margin-bottom:2px}
+.impcard .aisub{display:block;word-break:keep-all}
+.aibadge.alt{background:var(--chip);color:var(--ink);font-size:14px;padding:4px 8px;flex:none}
+#impWrap{position:fixed;inset:0;z-index:38;background:rgba(10,14,20,.42);display:grid;place-items:center;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:16px}
+#imp{background:var(--surface);border-radius:22px;box-shadow:var(--shadow);width:min(720px,100%);max-height:calc(100% - 16px);overflow:auto;padding:22px;display:grid;gap:18px}
+#imp h2{font-family:var(--f-display);font-weight:400;font-size:24px;margin:2px 0 0}
+.impstep{display:grid;gap:10px;min-width:0}
+.stephead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stephead strong{font-size:15px}
+.stepno{width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.impbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#impTopic{flex:1;min-width:200px;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:0 10px;font:inherit;font-size:14px}
+#impText,#impPromptOut{width:100%;box-sizing:border-box;resize:vertical;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);padding:10px 12px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+#impText.over{border-color:var(--sel);box-shadow:0 0 0 3px color-mix(in srgb, var(--sel) 25%, transparent)}
+#impTopic:focus-visible,#impText:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
+.impacts{justify-content:flex-start}
+.openai{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.openai a{text-decoration:none;color:var(--ink);border:1px solid var(--line)}
+#impDetect.ok{color:var(--ink);font-weight:600}
+#impDetect.bad{color:#D23B2A}
+.imppv{height:220px}
+#dropHint{position:fixed;inset:0;z-index:60;background:rgba(10,14,20,.35);display:grid;place-items:center;pointer-events:none}
+#dropHint div{background:var(--surface);color:var(--ink);border:2px dashed var(--ink);border-radius:20px;padding:28px 36px;font-size:18px;font-weight:600;display:grid;gap:6px;text-align:center}
+#dropHint span{font-size:13px;font-weight:400;color:var(--muted)}
 #editor{position:fixed;z-index:15;border:2px solid var(--sel);border-radius:8px;background:var(--surface);color:var(--ink);padding:2px 8px;outline:none;text-align:center}
 #toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--topB, 76px) + 8px);z-index:40;background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:12px;font-size:14px;max-width:calc(100% - 32px);box-shadow:var(--shadow)}
 #printBox{display:none}
@@ -374,8 +401,9 @@ button{font:inherit;color:inherit}
   <button class="btn" id="firstOnlyBtn"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg>첫 단계만 보기</button>
   <button class="btn" id="keysBtn"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></svg>단축키 보기 (?)</button>
   <button class="btn" id="saveJsonBtn"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>파일로 보관 (.json)</button>
-  <button class="btn" id="openJsonBtn"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>보관 파일 열기</button>
-  <input type="file" id="fileIn" accept=".json,application/json" hidden>
+  <button class="btn" id="impMenuBtn"><svg viewBox="0 0 24 24"><path d="M12 4v10m0 0-4-4m4 4 4-4"/><path d="M4 15v4h16v-4"/></svg>가져오기 · 외부 AI</button>
+  <button class="btn" id="openJsonBtn"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>파일 열기 (.json .md .opml)</button>
+  <input type="file" id="fileIn" accept=".json,.md,.markdown,.txt,.opml,.xml,application/json,text/markdown,text/plain" hidden>
 </div>
 
 <div id="fontPop" class="pop" hidden>
@@ -506,6 +534,10 @@ button{font:inherit;color:inherit}
       <div id="aiStatus" class="aistatus" hidden><span class="spin" aria-hidden="true"></span><span id="aiStatusText">생각하는 중…</span><button class="btn" id="aiStop">멈추기</button></div>
       <p id="aiError" class="aierr" role="alert" hidden></p>
     </section>
+    <button class="impcard" id="impFromStart">
+      <span class="aibadge alt" aria-hidden="true">↔</span>
+      <span><strong>외부 AI · 붙여넣기로 가져오기</strong><span class="aisub">Gemini·ChatGPT에서 만든 결과, 마크다운·JSON·OPML 파일을 바로 맵으로. 어디서든 Ctrl+V 해도 열려요.</span></span>
+    </button>
     <div class="poplabel" id="myMapsHead" hidden>내 맵 · 자동 저장돼요 <span id="myMapsCount"></span></div>
     <div class="mymaps" id="myMaps" hidden></div>
   </div>
@@ -577,6 +609,51 @@ button{font:inherit;color:inherit}
     </section>
   </div>
 </div>
+
+<div id="impWrap" hidden>
+  <div id="imp" role="dialog" aria-modal="true" aria-labelledby="impTitle">
+    <div class="anahead">
+      <div><div class="aisub">Gemini · ChatGPT 같은 외부 AI와 주고받기, 붙여넣기, 파일</div><h2 id="impTitle">가져오기</h2></div>
+      <button class="btn" id="impClose" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+
+    <section class="impstep">
+      <div class="stephead"><span class="stepno">1</span><strong>외부 AI에 보낼 지시문 복사</strong><span class="aisub">필요 없으면 건너뛰고 2번에 바로 붙여넣으세요</span></div>
+      <div class="seg sm" id="impMode" role="group" aria-label="무엇을 할지"><button data-v="new" aria-pressed="true">새로 만들기</button><button data-v="expand" aria-pressed="false">지금 맵 확장하기</button></div>
+      <div id="impNewBox" class="impbox">
+        <input id="impTopic" maxlength="300" placeholder="주제 예: 카페 창업 준비 / 초등 여름방학 계획" aria-label="주제">
+        <div class="seg sm" id="impLevel" role="group" aria-label="얼마나 자세히"><button data-v="1" aria-pressed="true">1 심플</button><button data-v="2" aria-pressed="false">2 보통</button><button data-v="3" aria-pressed="false">3 심화</button></div>
+      </div>
+      <div id="impExpBox" class="impbox" hidden>
+        <div class="seg sm" id="impHow" role="group" aria-label="어떻게 확장할지"><button data-v="deeper" aria-pressed="true">한 단계 더 깊게</button><button data-v="missing" aria-pressed="false">빠진 가지 채우기</button><button data-v="tidy" aria-pressed="false">다듬고 정리</button></div>
+        <span class="aisub" id="impExpNote"></span>
+      </div>
+      <div class="airow impacts">
+        <button class="btn primary" id="impCopy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>지시문 복사</button>
+        <span class="openai">복사하고 열기
+          <a class="btn" id="impGemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini ↗</a>
+          <a class="btn" id="impGpt" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a>
+        </span>
+      </div>
+      <textarea id="impPromptOut" rows="5" readonly hidden aria-label="복사할 지시문"></textarea>
+    </section>
+
+    <section class="impstep">
+      <div class="stephead"><span class="stepno">2</span><strong>받은 답 붙여넣기</strong><span class="aisub">마크다운 목록 · JSON · 들여쓰기 텍스트 · OPML 자동 인식</span></div>
+      <textarea id="impText" rows="7" placeholder="AI 답을 통째로 붙여넣으세요 (설명 문장이 섞여 있어도 괜찮아요). 파일을 여기에 끌어다 놓아도 돼요."></textarea>
+      <div class="airow"><span id="impDetect" class="aisub">아직 내용이 없어요</span><button class="btn" id="impFile">파일 열기</button></div>
+      <div class="pvframe imppv" id="impPv" hidden></div>
+    </section>
+
+    <div class="actions">
+      <button class="btn" id="impCancel">닫기</button>
+      <button class="btn" id="impReplace" hidden title="되돌리기(Ctrl+Z)로 원래 맵으로 돌아올 수 있어요">지금 맵을 이걸로 바꾸기</button>
+      <button class="btn" id="impAttach" hidden></button>
+      <button class="btn primary" id="impNew" disabled>새 맵으로 열기</button>
+    </div>
+  </div>
+</div>
+<div id="dropHint" hidden aria-hidden="true"><div>여기에 놓으면 가져와요<span>.json · .md · .txt · .opml</span></div></div>
 
 <input id="editor" hidden aria-label="가지 글자">
 <div id="toast" role="status" hidden></div>
@@ -1347,6 +1424,7 @@ window.addEventListener('keydown', e => {
   if (e.shiftKey && !mod && (e.key === '!' || e.code === 'Digit1')){ e.preventDefault(); fit(); return; }
   if (!$('startWrap').hidden){ if (e.key === 'Escape' && canResume) closeStart(); return; }
   if (!$('anaWrap').hidden){ if (e.key === 'Escape') closeAnalysis(); return; }
+  if (!$('impWrap').hidden){ if (e.key === 'Escape') closeImport(); return; }
   if (!$('histWrap').hidden){ if (e.key === 'Escape') closeHistory(); return; }
   if (!$('sheetWrap').hidden){ if (e.key === 'Escape') closeSheet(); return; }
   if (e.key === 'Escape'){ closePops(); sel = null; syncUI(); redraw(); return; }
@@ -2195,17 +2273,355 @@ function mapFromAI(data, topic){
   if (eng === 'needkey' || eng === 'key') syncKeyRow();
 })();
 $('saveJsonBtn').onclick = async () => { closePops(); await saveFile(fileBase() + '.json', new Blob([JSON.stringify(state, null, 1)], {type:'application/json'})); };
-$('openJsonBtn').onclick = () => { closePops(); $('fileIn').click(); };
-$('fileIn').onchange = () => {
-  const f = $('fileIn').files[0]; if (!f) return;
+/* ---------- import: external AI round-trip, paste, files ----------
+   Accepts: 생각가지 save JSON, AI/tree JSON ({text, children} / {root, branches} / {"key": [..]}),
+   markdown outlines (# headings, - lists), indented text, OPML. */
+const IMP_MAX_NODES = 600, IMP_MAX_DEPTH = 8, IMP_MAX_TEXT = 80;
+const EMOJI_HEAD = /^((?:\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*\s*)+)/u;
+function impSplitEmoji(t){
+  const m = EMOJI_HEAD.exec(t);
+  if (!m) return {emoji:'', text:t.trim()};
+  const rest = t.slice(m[0].length).trim();
+  return rest ? {emoji: [...m[1].replace(/\s+/g, '')].slice(0, 3).join(''), text: rest} : {emoji:'', text:t.trim()};
+}
+function impInline(t){
+  return String(t)
+    .replace(/\*\*(.+?)\*\*/g, '$1').replace(/__(.+?)__/g, '$1')
+    .replace(/(^|[^*\w])\*(?!\s)([^*]+?)\*(?!\w)/g, '$1$2')
+    .replace(/`([^`]+)`/g, '$1').replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]+>/g, '').replace(/^\[[ xX]\]\s+/, '')
+    .replace(/\s+/g, ' ').replace(/\s*[:：]\s*$/, '').trim();
+}
+function impNode(raw){
+  const c = impSplitEmoji(impInline(raw));
+  return c.text ? {text: c.text.slice(0, IMP_MAX_TEXT), emoji: c.emoji, children: []} : null;
+}
+// largest fenced block wins (AI answers often wrap the result in ```markdown or ```json)
+function impUnfence(t){
+  const re = /```[\w-]*[ \t]*\r?\n([\s\S]*?)```/g; let m, best = null;
+  while ((m = re.exec(t))) if (!best || m[1].length > best.length) best = m[1];
+  return best != null ? best : t;
+}
+function impParseOutline(text){
+  const top = {children: []}, stack = [{level: 0, node: top}];
+  let headLevel = 0, indents = [];
+  // in a markdown answer, lines without a heading or list marker are the AI's prose ("여기 정리했어요:") — skip them
+  const md = /^\s*(#{1,6}\s|[-*+•·▪◦‣]\s|\d+[.)]\s)/m.test(text);
+  const width = ws => ws.replace(/\t/g, '    ').length;
+  const push = (level, raw) => {
+    const n = impNode(raw); if (!n) return;
+    while (stack.length > 1 && stack[stack.length - 1].level >= level) stack.pop();
+    stack[stack.length - 1].node.children.push(n);
+    stack.push({level, node: n});
+  };
+  for (const line of text.split(/\r?\n/)){
+    if (!line.trim()) continue;
+    if (/^\s*([-*_])\s*\1\s*\1[\s\1]*$/.test(line)) continue;          // --- rules
+    if (/^\s*\|/.test(line) || /^\s*>/.test(line)) continue;            // tables, quotes
+    let m = /^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
+    if (m){ headLevel = m[1].length; indents = []; push(headLevel, m[2].replace(/^\d+[.)]\s+/, '')); continue; }
+    m = /^(\s*)(?:[-*+•·▪◦‣]|\d+[.)])\s+(.*)$/.exec(line);
+    if (!m){ if (md) continue; m = /^(\s*)(.*)$/.exec(line); }
+    const ind = width(m[1]);
+    while (indents.length && ind < indents[indents.length - 1]) indents.pop();
+    if (!indents.length || ind > indents[indents.length - 1]) indents.push(ind);
+    push(headLevel + indents.length, m[2]);
+  }
+  return top.children;
+}
+function impParseJSON(obj){
+  if (valid(obj)) return {kind:'save', state: obj};
+  const TEXT = ['text','title','name','topic','label','content','value'], KIDS = ['children','branches','subtopics','items','nodes','sub','subnodes'];
+  const norm = (o, d) => {
+    if (d > IMP_MAX_DEPTH + 1 || o == null) return null;
+    if (typeof o === 'string' || typeof o === 'number') return impNode(String(o));
+    if (Array.isArray(o)) return {text:'', emoji:'', children: o.map(x => norm(x, d + 1)).filter(Boolean)};
+    if (typeof o !== 'object') return null;
+    const tk = TEXT.find(k => typeof o[k] === 'string' || typeof o[k] === 'number');
+    if (tk){
+      const n = impNode(String(o[tk])); if (!n) return null;
+      if (typeof o.emoji === 'string' && /\p{Extended_Pictographic}/u.test(o.emoji)) n.emoji = [...o.emoji.trim()].slice(0, 3).join('');
+      const kk = KIDS.find(k => Array.isArray(o[k]));
+      if (kk) n.children = o[kk].map(x => norm(x, d + 1)).filter(Boolean);
+      return n;
+    }
+    // {"장르": ["레이싱", ...], "캐릭터": {...}}: keys become branches
+    return {text:'', emoji:'', children: Object.entries(o).map(([k, v]) => {
+      const n = impNode(k); if (!n) return null;
+      if (v && typeof v === 'object'){ const c = norm(v, d + 1); if (c) n.children = c.text ? [c] : c.children; }
+      else if (v != null && v !== '' && typeof v !== 'boolean'){ const c = impNode(String(v)); if (c) n.children = [c]; }
+      return n;
+    }).filter(Boolean)};
+  };
+  let o = obj;
+  if (o && !Array.isArray(o) && typeof o === 'object'){
+    const keys = Object.keys(o);
+    if (keys.length === 1 && /^(mind_?map|map|data|result|output|tree)$/i.test(keys[0]) && o[keys[0]] && typeof o[keys[0]] === 'object') o = o[keys[0]];   // {"mindmap": {...}}
+    if (o.branches || (o.root && typeof o.root === 'object')){                                                       // 생각가지 AI format
+      const r = o.root || {};
+      o = {text: r.text || o.title || '', emoji: r.emoji || '', children: o.branches || r.children || []};
+    }
+  }
+  const t = norm(o, 0);
+  return t ? {kind:'tree', list: t.text ? [t] : t.children, title: typeof obj.title === 'string' ? obj.title : ''} : null;
+}
+function impParseOPML(text){
+  const doc = new DOMParser().parseFromString(text, 'text/xml');
+  if (doc.querySelector('parsererror')) return null;
+  const walk = (el, d) => [...el.children].filter(c => c.tagName.toLowerCase() === 'outline').map(c => {
+    const n = impNode(c.getAttribute('text') || c.getAttribute('title') || ''); if (!n) return null;
+    if (d < IMP_MAX_DEPTH) n.children = walk(c, d + 1);
+    return n;
+  }).filter(Boolean);
+  const body = doc.querySelector('body'); if (!body) return null;
+  return {kind:'tree', format:'OPML', list: walk(body, 0), title: (doc.querySelector('head > title') || {}).textContent || ''};
+}
+// text → {kind:'save', state} | {kind:'tree', format, list, title}
+function impDetect(raw){
+  const t = String(raw || '').replace(/^﻿/, '').trim(); if (!t) return null;
+  if (/^<\?xml|^<opml/i.test(t)) return impParseOPML(t);
+  const inner = impUnfence(t).trim();
+  for (const cand of [inner, t]){
+    if (!/^[\[{]/.test(cand)) continue;
+    try { const r = impParseJSON(JSON.parse(cand)); if (r){ r.format = r.kind === 'save' ? '생각가지 보관 파일' : 'JSON'; return r; } } catch(e){}
+  }
+  // a JSON object buried in prose ("여기 있어요: {...} 도움이 되었길")
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a >= 0 && b > a && !/^\s*[#*-]/m.test(t.slice(0, a))){
+    try { const r = impParseJSON(JSON.parse(t.slice(a, b + 1))); if (r && r.kind === 'tree' && r.list.length){ r.format = 'JSON'; return r; } } catch(e){}
+  }
+  const list = impParseOutline(inner);
+  const md = /^\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s)/m.test(inner);
+  return {kind:'tree', format: md ? '마크다운' : '들여쓰기 텍스트', list, title:''};
+}
+function impRoot(r){
+  // one top item → it is the main topic; several → wrap them under one
+  if (r.list.length === 1) return r.list[0];
+  return {text: (r.title || '가져온 맵').slice(0, IMP_MAX_TEXT), emoji:'📥', children: r.list, synthetic: true};
+}
+function impStats(r){
+  if (r.kind === 'save') return {count: Object.keys(r.state.nodes).length - 1, depth: withState(r.state, () => maxDepth())};
+  let count = 0, depth = 0;
+  const walk = (n, d) => { count++; depth = Math.max(depth, d); n.children.forEach(c => walk(c, d + 1)); };
+  const root = impRoot(r); root.children.forEach(c => walk(c, 1));
+  return {count, depth};
+}
+function impToState(r){
+  if (r.kind === 'save'){ const s = JSON.parse(JSON.stringify(r.state)); delete s.id; return s; }
+  const root = impRoot(r);
+  const s = {title: (r.title || root.text).slice(0, 60), root:'n0', seq:0, nodes:{}, layout:'both'};
+  s.nodes.n0 = {id:'n0', parent:null, text: root.text, emoji: root.emoji || '', x:0, y:0, color:null, ord: s.seq++};
+  let count = 0;
+  const walk = (list, pid, d, sx) => list.forEach((c, i) => {
+    if (count >= IMP_MAX_NODES || d > IMP_MAX_DEPTH) return;
+    const id = 'i' + (++count), side = d === 1 ? (i < Math.ceil(list.length / 2) ? 1 : -1) : sx;
+    s.nodes[id] = {id, parent: pid, text: c.text, emoji: c.emoji || '', x: side*200*d, y: i, color: d === 1 ? PALETTE[i % 8] : null, ord: s.seq++};
+    walk(c.children, id, d + 1, side);
+  });
+  walk(root.children, 'n0', 1, 1);
+  return s;
+}
+// current map → markdown outline (what we send to the external AI)
+function mapToMarkdown(){
+  const out = [];
+  const walk = (n, d) => kids(n.id).sort((a, b) => a.ord - b.ord).forEach(k => {
+    out.push('  '.repeat(d) + '- ' + (k.emoji ? k.emoji + ' ' : '') + k.text); walk(k, d + 1);
+  });
+  for (const r of tops()){ out.push('# ' + (r.emoji ? r.emoji + ' ' : '') + r.text); walk(r, 0); out.push(''); }
+  return out.join('\n').trim();
+}
+
+/* --- prompts --- */
+const IMP_FORMAT = `답은 아래 형식의 마크다운 목록 하나로만 써 줘. 앞뒤 설명 문장, 표, 코드 블록은 넣지 마.
+
+# 🎯 가운데 주제
+- 📌 주요 가지
+  - 하위 가지
+    - 더 아래 가지
+
+규칙:
+- 들여쓰기는 공백 2칸씩
+- 각 항목은 2~14자 정도의 짧은 명사구나 할 일 (문장으로 쓰지 않기)
+- 가운데 주제와 주요 가지 앞에는 어울리는 이모지 1개
+- 주요 가지끼리 내용이 겹치지 않게`;
+const IMP_HOW = {
+  deeper: {note:'가지마다 구체적인 하위 가지를 2~4개씩 더 붙여요', ask:'각 가지 아래에 구체적인 하위 가지(예시, 할 일, 기준, 수치)를 2~4개씩 더 붙여서 한 단계 더 깊게 만들어 줘. 이미 있는 가지와 순서는 그대로 둬.'},
+  missing: {note:'빠진 관점이나 주요 가지를 찾아 더해요', ask:'빠진 관점이나 주요 가지를 2~4개 찾아 더하고, 새 가지에도 하위 가지를 채워 줘. 이미 있는 가지는 그대로 둬.'},
+  tidy: {note:'겹치는 가지를 합치고 이름과 순서를 다듬어요', ask:'겹치거나 애매한 가지를 합치고, 이름을 짧고 분명하게 다듬고, 순서를 논리적으로 정리해 줘. 중요한 내용은 빠뜨리지 마.'}
+};
+let impMode = 'new', impLv = 1, impHowKey = 'deeper', impParsed = null, impTimer = 0;
+function impPrompt(){
+  if (impMode === 'expand'){
+    return `아래는 내가 만든 마인드맵이야.\n${IMP_HOW[impHowKey].ask}\n수정한 전체 맵을 처음과 같은 형식으로 다시 써 줘.\n\n${IMP_FORMAT}\n\n[지금 마인드맵]\n${mapToMarkdown()}`;
+  }
+  const topic = $('impTopic').value.trim() || '(여기에 주제를 적어 줘)';
+  return `"${topic}" 주제로 마인드맵을 만들어 줘.\n상세 수준: ${AI_LEVELS[impLv].rule}\n\n${IMP_FORMAT}`;
+}
+function impSeg(id, fn){
+  $(id).querySelectorAll('button').forEach(b => b.onclick = () => {
+    $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); fn(b.dataset.v);
+  });
+}
+function impSetMode(v){
+  impMode = v;
+  $('impMode').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === v));
+  $('impNewBox').hidden = v !== 'new'; $('impExpBox').hidden = v !== 'expand';
+  $('impExpNote').textContent = IMP_HOW[impHowKey].note;
+  $('impPromptOut').hidden = true;
+  impSyncActions();
+}
+impSeg('impMode', impSetMode);
+impSeg('impLevel', v => { impLv = Number(v); $('impPromptOut').hidden = true; });
+impSeg('impHow', v => { impHowKey = v; $('impExpNote').textContent = IMP_HOW[v].note; $('impPromptOut').hidden = true; });
+$('impTopic').addEventListener('input', () => { $('impPromptOut').hidden = true; });
+// copy inside the click itself; when the viewer refuses the clipboard, show the text selected for manual copy
+function impCopy(){
+  const text = impPrompt(), out = $('impPromptOut');
+  out.value = text;
+  const manual = () => { out.hidden = false; out.focus(); out.select(); toast('자동 복사가 막혀 있어요. 선택된 글을 Ctrl+C로 복사해 주세요.'); };
+  try {
+    navigator.clipboard.writeText(text).then(() => toast('지시문을 복사했어요. AI 대화창에 붙여넣으세요.'), manual);
+  } catch(e){ manual(); }
+}
+$('impCopy').onclick = impCopy;
+$('impGemini').addEventListener('click', impCopy);
+$('impGpt').addEventListener('click', impCopy);
+
+/* --- step 2: detect + preview --- */
+function impAnalyse(){
+  const t = $('impText').value, el = $('impDetect');
+  impParsed = null; el.className = 'aisub';
+  if (!t.trim()){ el.textContent = '아직 내용이 없어요'; $('impPv').hidden = true; impSyncActions(); return; }
+  let r = null; try { r = impDetect(t); } catch(e){}
+  const st = r ? impStats(r) : {count: 0};
+  if (!r || st.count < 1){ el.className = 'aisub bad'; el.textContent = '가지를 찾지 못했어요. 목록(- 항목)이나 JSON 형식인지 확인해 주세요.'; $('impPv').hidden = true; impSyncActions(); return; }
+  impParsed = r;
+  el.className = 'aisub ok';
+  el.textContent = `${r.format}으로 읽었어요 · 가지 ${st.count}개 · ${st.depth}단계 깊이` + (st.count > IMP_MAX_NODES ? ` (앞쪽 ${IMP_MAX_NODES}개만 가져와요)` : '');
+  const pv = $('impPv'); pv.hidden = false; pv.innerHTML = '';
+  try {
+    const s = arrange(impToState(r));
+    pv.appendChild(withState(s, () => { const b = bounds(40); return renderExport(Math.min(0.8, 640/b.w, 200/b.h), {title:false, bg:true}); }));
+  } catch(e){ pv.hidden = true; }
+  impSyncActions();
+}
+$('impText').addEventListener('input', () => { clearTimeout(impTimer); impTimer = setTimeout(impAnalyse, 200); });
+function impSyncActions(){
+  const ok = !!impParsed, onMap = canResume && $('startWrap').hidden;
+  $('impNew').disabled = !ok;
+  const target = sel && N(sel) && onMap ? N(sel) : null;
+  $('impAttach').hidden = !(ok && target && impParsed.kind === 'tree');
+  if (target) $('impAttach').textContent = `'${target.text.slice(0, 12)}' 아래에 붙이기`;
+  $('impReplace').hidden = !(ok && onMap && impMode === 'expand');
+}
+
+/* --- actions --- */
+$('impNew').onclick = () => {
+  if (!impParsed) return;
+  const s = impParsed.kind === 'save' ? impToState(impParsed) : arrange(impToState(impParsed));
+  closeImport(); chooseMap(s); if (impParsed.kind !== 'save') autoRelayout = true;
+  toast(`가지 ${Object.keys(s.nodes).length - 1}개를 새 맵으로 가져왔어요`);
+};
+$('impAttach').onclick = () => {
+  if (!impParsed || !sel || !N(sel)) return;
+  const pid = sel, target = N(pid), root = impRoot(impParsed);
+  // if the answer's main topic is the branch itself, hang its children directly under it
+  const list = (root.synthetic || root.text.trim() === target.text.trim()) ? root.children : [root];
+  let added = 0;
+  mutate(() => {
+    target.collapsed = false;
+    const walk = (items, parentId, d) => items.forEach(c => {
+      if (added >= IMP_MAX_NODES) return;
+      const id = newId(), p = N(parentId);
+      state.nodes[id] = {id, parent: parentId, text: c.text, emoji: c.emoji || '', x: p.x + 1, y: p.y + added, color: depth(p) === 0 ? nextL1Color(parentId) : null, ord: state.seq};
+      added++; walk(c.children, id, d + 1);
+    });
+    walk(list, pid, 1);
+  });
+  closeImport();
+  if (!autoArrange) runLayout(true);
+  toast(`'${target.text}' 아래에 가지 ${added}개를 붙였어요`);
+};
+$('impReplace').onclick = () => {
+  if (!impParsed) return;
+  const s = impParsed.kind === 'save' ? impToState(impParsed) : arrange(impToState(impParsed));
+  mutate(() => {
+    const keep = {id: state.id, title: state.title, theme: state.theme, font: state.font, layout: state.layout};
+    state = Object.assign(s, keep); sel = null;
+  });
+  closeImport(); arrangeSoon(); setTimeout(fit, 350);
+  toast('AI가 다듬은 맵으로 바꿨어요. Ctrl+Z로 원래 맵으로 돌아갈 수 있어요.');
+};
+
+/* --- open / close --- */
+function openImport(text, from){
+  closePops(); if (editing) commitEdit();
+  const onMap = canResume && $('startWrap').hidden && Object.keys(state.nodes).length > 1;
+  impSetMode(onMap && from !== 'paste' ? 'expand' : 'new');
+  $('impWrap').hidden = false;
+  if (text != null){ $('impText').value = text; impAnalyse(); $('impNew').focus(); }
+  else { $('impText').value = ''; impAnalyse(); (impMode === 'new' ? $('impTopic') : $('impCopy')).focus(); }
+}
+function closeImport(){ $('impWrap').hidden = true; $('impPromptOut').hidden = true; }
+$('impClose').onclick = closeImport; $('impCancel').onclick = closeImport;
+$('impWrap').addEventListener('pointerdown', e => { if (e.target === $('impWrap')) closeImport(); });
+$('impMenuBtn').onclick = () => openImport();
+$('impFromStart').onclick = () => openImport();
+$('impFile').onclick = () => $('fileIn').click();
+
+/* --- files: menu, button, drag & drop --- */
+function impReadFile(f){
+  if (!f) return;
+  if (f.size > 5*1024*1024){ toast('5MB보다 큰 파일은 가져올 수 없어요'); return; }
   const r = new FileReader();
   r.onload = () => {
-    try { const s = JSON.parse(r.result); if (!valid(s)) throw 0; chooseMap(s); toast('보관 파일을 새 맵으로 열었어요'); }
-    catch(err){ toast('생각가지에서 보관한 .json 파일만 열 수 있어요'); }
-    $('fileIn').value = '';
+    const text = String(r.result || '');
+    let d = null; try { d = impDetect(text); } catch(e){}
+    if (d && d.kind === 'save' && $('impWrap').hidden){ chooseMap(impToState(d)); toast('보관 파일을 새 맵으로 열었어요'); return; }
+    if ($('impWrap').hidden) openImport(text, 'paste'); else { $('impText').value = text; impAnalyse(); }
+    if (impParsed && impParsed.kind === 'tree' && !impParsed.title) impParsed.title = f.name.replace(/\.[^.]+$/, '');
   };
+  r.onerror = () => toast('파일을 읽지 못했어요');
   r.readAsText(f);
-};
+}
+$('openJsonBtn').onclick = () => { closePops(); $('fileIn').click(); };
+$('fileIn').onchange = () => { const f = $('fileIn').files[0]; $('fileIn').value = ''; impReadFile(f); };
+let dragDepth = 0;
+const hasFiles = e => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
+window.addEventListener('dragenter', e => { if (!hasFiles(e)) return; dragDepth++; $('dropHint').hidden = false; });
+window.addEventListener('dragleave', e => { if (!hasFiles(e)) return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $('dropHint').hidden = true; });
+window.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+window.addEventListener('drop', e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault(); dragDepth = 0; $('dropHint').hidden = true;
+  impReadFile(e.dataTransfer.files[0]);
+});
+
+/* --- paste anywhere: a list, JSON or OPML opens the import window filled in --- */
+document.addEventListener('paste', e => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return;
+  const cd = e.clipboardData; if (!cd) return;
+  if (cd.files && cd.files.length && /\.(json|md|markdown|txt|opml|xml)$/i.test(cd.files[0].name)){ e.preventDefault(); impReadFile(cd.files[0]); return; }
+  const t = cd.getData('text/plain'); if (!t || !t.trim()) return;
+  let d = null; try { d = impDetect(t); } catch(err){}
+  const n = d ? impStats(d).count : 0;
+  if (n < 2 && !(d && d.kind === 'save')){
+    // a single line: drop it into the selected branch as text, like typing
+    if (sel && N(sel) && !t.includes('\n') && $('startWrap').hidden){ e.preventDefault(); mutate(() => { N(sel).text = t.trim().slice(0, IMP_MAX_TEXT); }); }
+    return;
+  }
+  e.preventDefault();
+  openImport(t, 'paste');
+});
+
+/* --- direct hand-off for scripts, bookmarklets and other pages: window.saenggakgaji.import(text) --- */
+window.saenggakgaji = Object.freeze({
+  import: text => openImport(String(text || ''), 'paste'),
+  parse: text => { const r = impDetect(text); return r ? {format: r.format, ...impStats(r)} : null; },
+  toMarkdown: () => mapToMarkdown(),
+  _test: {detect: impDetect, toState: impToState, stats: impStats, nodes: () => Object.values(state.nodes).map(n => ({id: n.id, text: n.text, emoji: n.emoji, parent: n.parent})), select: id => { sel = id; syncUI(); redraw(); }}
+});
 
 /* ---------- export ---------- */
 const exp = {fmt:'png', paper:'a4', bg:'white', split:0};
