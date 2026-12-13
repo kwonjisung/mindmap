@@ -56,6 +56,26 @@ Ctrl(⌘), Shift, Alt를 잠깐 누르고 있으면 그 키와 함께 쓸 수 �
 | Ctrl+Z / Ctrl+Shift+Z | 되돌리기 / 다시 실행 |
 | Esc | 선택 해제 |
 
+### 핵심 기능 (Mac은 Ctrl 대신 ⌘)
+
+| 키 | 동작 |
+| --- | --- |
+| Ctrl + S | 지금 저장 (Shift 함께: 파일로 보관 .json) |
+| Ctrl + E | 내보내기 |
+| Ctrl + P | PDF · 인쇄 |
+| Ctrl + I | 가져오기 · 외부 AI |
+| Ctrl + O | 파일 열기 (Shift 함께: 내 맵 · 새로 만들기) |
+| Ctrl + Shift + E | 선택한 가지 이모지 |
+| Ctrl + K | 선택한 가지 색 |
+| Ctrl + U | 선택한 가지에 사진 붙이기 |
+| Ctrl + L | 지금 정리 (Shift 함께: 자동 정리 켜기 · 끄기) |
+| Ctrl + G | 가지 모양 |
+| Ctrl + D | 색 테마 |
+| Ctrl + Shift + F | 글꼴 |
+| Ctrl + Shift + H | 버전 기록 |
+| Ctrl + Shift + D | 분석 |
+| Ctrl + / | 단축키 보기 |
+
 ## AI 사용
 
 - Claude 안(아티팩트)에서 열면 따로 설정 없이 내 Claude 계정으로 AI를 씁니다.
