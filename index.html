@@ -338,6 +338,24 @@ button{font:inherit;color:inherit}
 .room-stars .rquote{font-family:"Noto Sans KR",sans-serif;font-weight:500;letter-spacing:-.01em}
 .room-stars .rveil{background:radial-gradient(ellipse 44% 32% at 50% 48%, rgba(16,19,24,.85), rgba(16,19,24,0) 100%)}
 .room-stars .renter{background:#F2F3F5;color:#101318}.room-stars .rresume{background:transparent;color:#F2F3F5;border-color:rgba(242,243,245,.3)}
+
+/* leaving the room: each scene opens into the app in its own mood */
+#room.leaving{cursor:default;pointer-events:none}
+#room.leaving .rveil{opacity:0;transition:opacity .3s ease}
+#room.leaving .rtop,#room.leaving .rdots,#room.leaving .rbottom,#room.leaving .rshow,#room.leaving .rhint{opacity:0;transition:opacity .35s ease}
+#room.leaving .rq{opacity:0;transition:opacity .5s ease,transform .7s ease,filter .7s ease}
+#room.leaving.room-garden .rq{transform:scale(.94)}
+#room.leaving.room-paper .rq{transform:translateY(-14px)}
+#room.leaving.room-stars .rq{transform:scale(1.12);filter:blur(6px)}
+#room.mask-hole{-webkit-mask-image:radial-gradient(circle at 50% 50%, transparent var(--r,0px), #000 calc(var(--r,0px) + 140px));mask-image:radial-gradient(circle at 50% 50%, transparent var(--r,0px), #000 calc(var(--r,0px) + 140px))}
+#room.mask-wipe{-webkit-mask-image:linear-gradient(90deg, transparent var(--p,0%), #000 calc(var(--p,0%) + 18%));mask-image:linear-gradient(90deg, transparent var(--p,0%), #000 calc(var(--p,0%) + 18%))}
+@keyframes arriveGarden{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes arrivePaper{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes arriveStars{from{opacity:0;transform:scale(1.05);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.arrive-garden{animation:arriveGarden .7s cubic-bezier(.2,.7,.2,1) both}
+.arrive-paper{animation:arrivePaper .7s cubic-bezier(.2,.7,.2,1) both}
+.arrive-stars{animation:arriveStars .8s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion: reduce){.arrive-garden,.arrive-paper,.arrive-stars{animation:none}}
 @media (max-width:640px){ .rhint{display:none} .rbottom{bottom:calc(env(safe-area-inset-bottom,0px) + 52px)} }
 #micBtn.live{background:#D23B2A;color:#FFFFFF}
 #micBtn.live:hover{background:#B9301F}
@@ -1093,6 +1111,7 @@ function draw(){
   }
   ctx.setTransform(dpr*view.k,0,0,dpr*view.k,dpr*view.x,dpr*view.y);
   drawScene(ctx, bt, {selection:true});
+  try { drawVoiceGhost(ctx, bt); } catch(e){}
   if (editing) positionEditor();
   $('zoomPct').textContent = Math.round(view.k*100) + '%';
 }
@@ -3056,17 +3075,93 @@ function openRoom(scene){
   roomStart(); roomQuote(roomQi, true); roomCycle();
   $('roomEnter').focus();
 }
-function closeRoom(){ $('room').hidden = true; cancelAnimationFrame(roomRaf); clearInterval(roomTimer); $('room').onpointermove = null; }
-$('roomEnter').onclick = () => closeRoom();
-$('roomResume').onclick = () => { closeRoom(); closeStart(); fit(); };
-$('room').addEventListener('click', e => { if (e.target.closest('button, label, input')) return; roomQuote(roomQi + 1); roomCycle(); });
+function closeRoom(){ const r = $('room'); r.hidden = true; r.classList.remove('leaving', 'mask-hole', 'mask-wipe'); r.style.removeProperty('--r'); r.style.removeProperty('--p'); r.style.opacity = ''; roomLeaving = false; cancelAnimationFrame(roomRaf); clearInterval(roomTimer); r.onpointermove = null; }
+
+/* 들어가기 전환: 장면마다 같은 무드로 방이 열린다
+   A 밤의 정원 — 가운데서 가지가 한꺼번에 뻗어 나가며 방에 구멍이 열린다
+   B 종이 — 펜 한 획이 가로로 그어지고, 그 획을 따라 종이가 넘어간다
+   C 별자리 — 별이 뒤로 흘러가는 워프, 흐려지며 앱이 앞으로 다가온다 */
+let roomLeaving = false;
+const ease = t => 1 - Math.pow(1 - t, 3);
+function roomArrive(scene){
+  const el = $('startWrap').hidden ? $('board') : $('start');
+  const c = 'arrive-' + scene; el.classList.remove(c); void el.offsetWidth; el.classList.add(c);
+  setTimeout(() => el.classList.remove(c), 900);
+}
+function leaveRoom(after){
+  if (roomLeaving || $('room').hidden) return;
+  const scene = roomScene, r = $('room');
+  const done = () => { closeRoom(); if (after) after(); roomArrive(scene); };
+  if (roomReduce()){ done(); return; }
+  roomLeaving = true; clearInterval(roomTimer); cancelAnimationFrame(roomRaf); r.onpointermove = null;
+  r.classList.add('leaving');
+  const w = innerWidth, h = innerHeight, t0 = performance.now();
+  const D = {garden: 1300, paper: 1250, stars: 1200}[scene];
+  let tick;
+  if (scene === 'garden'){
+    r.classList.add('mask-hole');
+    const R = Math.hypot(w, h) / 2 + 160;
+    let br = Array.from({length: 22}, (_, i) => { const a = i / 22 * Math.PI * 2 + Math.random() * .2; return {x: w/2, y: h/2, a, w: 5, c: ROOM_PAL[i % 7], v: 7 + Math.random() * 4, next: 10 + Math.random() * 14}; });
+    tick = k => {
+      const born = [];
+      for (const b of br){
+        const nx = b.x + Math.cos(b.a) * b.v, ny = b.y + Math.sin(b.a) * b.v;
+        rctx.strokeStyle = b.c; rctx.globalAlpha = .9; rctx.lineWidth = b.w; rctx.lineCap = 'round';
+        rctx.beginPath(); rctx.moveTo(b.x, b.y); rctx.lineTo(nx, ny); rctx.stroke();
+        b.x = nx; b.y = ny; b.a += (Math.random() - .5) * .08; b.w *= .985; b.v *= 1.01;
+        if (--b.next < 0 && br.length + born.length < 140){ born.push({...b, a: b.a + (Math.random() > .5 ? .55 : -.55), w: b.w * .7, next: 12 + Math.random() * 16}); b.next = 14 + Math.random() * 18; }
+      }
+      rctx.globalAlpha = 1; br = br.concat(born).filter(b => b.w > .6);
+      r.style.setProperty('--r', (Math.max(0, (k - .3) / .7) ** 1.6 * R) + 'px');
+    };
+  } else if (scene === 'paper'){
+    r.classList.add('mask-wipe');
+    const y = h * .5, pts = [];
+    for (let i = 0; i <= 200; i++) pts.push([w * .04 + w * .92 * i / 200, y + Math.sin(i / 200 * Math.PI * 1.6) * h * .03]);
+    tick = k => {
+      const pen = ease(Math.min(1, k / .45)), n = Math.floor(pen * 200);
+      rctx.clearRect(0, 0, w, h); rctx.lineCap = 'round'; rctx.lineJoin = 'round';
+      rctx.strokeStyle = '#1E2A44'; rctx.lineWidth = 2.6; rctx.globalAlpha = .9;
+      rctx.beginPath(); pts.slice(0, n + 1).forEach((p, i) => i ? rctx.lineTo(p[0], p[1]) : rctx.moveTo(p[0], p[1])); rctx.stroke();
+      for (let j = 1; j <= 5; j++){ const i = j * 33; if (i > n) break; const [x, yy] = pts[i], up = j % 2 ? -1 : 1, g = Math.min(1, (n - i) / 20);
+        rctx.strokeStyle = ROOM_PAL[j]; rctx.lineWidth = 2; rctx.beginPath(); rctx.moveTo(x, yy); rctx.quadraticCurveTo(x + 10, yy + up * 28 * g, x + 26 * g, yy + up * 36 * g); rctx.stroke();
+        rctx.fillStyle = ROOM_PAL[j]; rctx.beginPath(); rctx.arc(x, yy, 3.2, 0, Math.PI * 2); rctx.fill(); }
+      rctx.globalAlpha = 1;
+      r.style.setProperty('--p', (-18 + 118 * ease(Math.max(0, (k - .35) / .65))) + '%');
+    };
+  } else {
+    const n = 160, S = Array.from({length: n}, (_, i) => ({a: Math.random() * Math.PI * 2, d: Math.random() * Math.hypot(w, h) * .5, c: i % 9 === 0 ? ROOM_PAL[i % 7] : '#F2F3F5'}));
+    tick = k => {
+      const sp = 1 + 40 * k * k;
+      rctx.fillStyle = 'rgba(16,19,24,.35)'; rctx.fillRect(0, 0, w, h);
+      for (const s of S){
+        const d0 = s.d; s.d += sp * (.3 + s.d / 300);
+        const ca = Math.cos(s.a), sa = Math.sin(s.a);
+        rctx.strokeStyle = s.c; rctx.globalAlpha = Math.min(1, .4 + k); rctx.lineWidth = 1 + k * 1.6;
+        rctx.beginPath(); rctx.moveTo(w/2 + ca * d0, h/2 + sa * d0); rctx.lineTo(w/2 + ca * s.d, h/2 + sa * s.d); rctx.stroke();
+        if (s.d > Math.hypot(w, h)) s.d = Math.random() * 40;
+      }
+      rctx.globalAlpha = 1;
+      r.style.opacity = String(1 - ease(Math.max(0, (k - .45) / .55)));
+    };
+  }
+  const loop = now => {
+    const k = Math.min(1, (now - t0) / D);
+    tick(k);
+    if (k < 1) roomRaf = requestAnimationFrame(loop); else done();
+  };
+  roomRaf = requestAnimationFrame(loop);
+}
+$('roomEnter').onclick = () => leaveRoom();
+$('roomResume').onclick = () => leaveRoom(() => { closeStart(); fit(); });
+$('room').addEventListener('click', e => { if (roomLeaving || e.target.closest('button, label, input')) return; roomQuote(roomQi + 1); roomCycle(); });
 $('roomShow').onchange = () => { try { localStorage.setItem(ROOM_KEY, $('roomShow').checked ? 'on' : 'off'); } catch(e){} toast($('roomShow').checked ? '앱을 열 때 생각의 방이 나와요' : '다음부터 바로 시작 화면이 열려요'); };
 $('roomMenuBtn').onclick = () => { closePops(); openRoom(); };
-window.addEventListener('resize', () => { if (!$('room').hidden) roomStart(); });
+window.addEventListener('resize', () => { if (!$('room').hidden && !roomLeaving) roomStart(); });
 // room keys run before everything else
 window.addEventListener('keydown', e => {
   if ($('room').hidden) return;
-  if (e.key === 'Enter' || e.key === 'Escape' || (e.key === ' ' && e.target === document.body)){ e.preventDefault(); e.stopImmediatePropagation(); closeRoom(); return; }
+  if (e.key === 'Enter' || e.key === 'Escape' || (e.key === ' ' && e.target === document.body)){ e.preventDefault(); e.stopImmediatePropagation(); leaveRoom(); return; }
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); e.stopImmediatePropagation(); roomQuote(roomQi + (e.key === 'ArrowRight' ? 1 : -1)); roomCycle(); return; }
   if (!(e.target.closest && e.target.closest('#room'))) e.stopImmediatePropagation();
 }, true);
@@ -3077,6 +3172,7 @@ window.addEventListener('keydown', e => {
    Understanding: AI turns each spoken chunk into map actions (add under / beside, rename, delete, select);
    without AI a set of Korean rules does the cutting. */
 let vDict, vRec = null, vOn = false, vBuf = '', vTimer = 0, vBusy = false, vQueue = [], vMode = 'ai', vLog = [];
+let vInterim = '', vFlight = '', vBlink = 0;
 const VOICE_KEY = STORE + '.voiceMode';
 try { vMode = localStorage.getItem(VOICE_KEY) || 'ai'; } catch(e){}
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -3097,25 +3193,29 @@ function voiceUI(state, note){
   $('vStop').textContent = on ? '멈추기' : '닫기';
 }
 function voiceLog(line){ vLog.unshift(line); vLog = vLog.slice(0, 6); $('vLog').innerHTML = ''; vLog.forEach(l => { const li = document.createElement('li'); li.textContent = l; $('vLog').appendChild(li); }); }
-function vPartial(t){ $('vLive').textContent = (vBuf + ' ' + (t || '')).trim() || '…'; }
+function vPartial(t){ vInterim = t || ''; $('vLive').textContent = (vBuf + ' ' + vInterim).trim() || '…'; redraw(); }
 function vFinal(t){
   vBuf = (vBuf + ' ' + t).trim(); vPartial('');
-  clearTimeout(vTimer); vTimer = setTimeout(vFlush, 1300);   // a pause ends a thought
+  clearTimeout(vTimer); vTimer = setTimeout(vFlush, vMode === 'ai' ? 700 : 450);   // a finished phrase goes in at once; the mic keeps listening
 }
 function vFlush(){
-  const t = vBuf.trim(); vBuf = ''; $('vLive').textContent = '…';
+  const t = vBuf.trim(); vBuf = ''; $('vLive').textContent = vInterim || '…';
   if (t) { vQueue.push(t); vPump(); }
 }
 async function vPump(){
   if (vBusy || !vQueue.length) return;
-  vBusy = true; voiceUI(vOn ? 'listening' : 'idle', '정리하는 중…');
-  const t = vQueue.shift();
+  vBusy = true;
+  let t = vQueue.shift();
+  // while AI was thinking, more was said: send it together (commands stay on their own)
+  if (vMode === 'ai' && !V_CMD.test(vClean(t))) while (vQueue.length && !V_CMD.test(vClean(vQueue[0]))) t += ' ' + vQueue.shift();
+  vFlight = t; voiceUI(vOn ? 'listening' : 'idle', vOn ? '듣는 중 · 앞의 말을 가지로 정리하는 중…' : '정리하는 중…'); redraw();
   try { await voiceHandle(t); } catch(e){ voiceLog('⚠ ' + t + ' — 반영하지 못했어요'); }
-  vBusy = false; voiceUI(vOn ? 'listening' : 'idle'); vPump();
+  vFlight = ''; vBusy = false; voiceUI(vOn ? 'listening' : 'idle'); redraw(); vPump();
 }
 
 function vReset(){
-  vLog = []; $('vLog').innerHTML = ''; $('vLive').textContent = '…'; vBuf = '';
+  vLog = []; $('vLog').innerHTML = ''; $('vLive').textContent = '…'; vBuf = ''; vInterim = '';
+  clearInterval(vBlink); vBlink = setInterval(() => { if (vOn || vBusy) redraw(); }, 450);
   aiEngine().then(e => { if (e !== 'claude' && e !== 'key' && vMode === 'ai') setVoiceMode('rule', true); }).catch(() => {});
 }
 function vBrowserStart(){
@@ -3167,7 +3267,7 @@ function voiceStop(){
   vOn = false;
   if (vDict) vDict.stop().catch(() => {});
   if (vRec) try { vRec.stop(); } catch(e){}
-  clearTimeout(vTimer); vFlush(); voiceUI('idle');
+  clearTimeout(vTimer); vInterim = ''; vFlush(); voiceUI('idle'); redraw();
 }
 function setVoiceMode(m, quiet){
   vMode = m; try { localStorage.setItem(VOICE_KEY, m); } catch(e){}
@@ -3192,6 +3292,62 @@ function vFind(name){
   return hit ? hit.id : null;
 }
 function vPath(id){ const out = []; let n = N(id); while (n){ out.unshift(n.text); n = n.parent ? N(n.parent) : null; } return out.join(' > '); }
+
+const V_CMD = /^(그만|멈춰|정지|말하기 |되돌|취소|방금|다시 (실행|해)|원래대로|지워|삭제|이거 지워|위로|부모로|상위로|올라가|처음으로|가운데로|중심으로)/;
+
+/* 말하는 동안의 미리보기: 아직 맵에 들어가지 않은 말이 선택한 가지 옆에 점선 가지로 먼저 자란다.
+   지금 말하는 중인 조각은 커서가 깜박이고, AI가 정리 중인 조각은 흐리게 기다린다. */
+function vGhostItems(){
+  const out = [];
+  const push = (text, kind) => {
+    if (!text || V_CMD.test(vClean(text))) return;
+    let acts; try { acts = vRules(text); } catch(e){ acts = []; }
+    acts.forEach(a => {
+      const t = a.op === 'root' ? '◎ ' + a.text : a.children && a.children.length ? `${a.text} › ${a.children.map(c => c.text).join(' · ')}` : a.text;
+      if (t) out.push({t: t.length > 34 ? t.slice(0, 33) + '…' : t, kind});
+    });
+  };
+  push(vFlight, 'think'); vQueue.forEach(q => push(q, 'think'));
+  const live = (vBuf + ' ' + vInterim).trim();
+  if (live){ const before = out.length; push(live, 'live'); if (out.length === before) out.push({t: live.slice(-30), kind: 'live'}); }
+  return out.slice(-6);
+}
+function drawVoiceGhost(c, th){
+  if (!(vOn || vBusy) || !state) return;
+  const items = vGhostItems(); if (!items.length) return;
+  const n = sel && N(sel) ? N(sel) : N(state.root), g = geom(n);
+  const down = layoutMode() === 'down';
+  let s = side(n); if (!s) s = layoutMode() === 'left' ? -1 : 1;
+  const col = n.parent ? colorOf(n) : th.sel;
+  c.save(); c.font = '600 15px "IBM Plex Sans KR",system-ui,sans-serif'; c.textBaseline = 'middle';
+  const H = 34, gap = 10, total = items.length * (H + gap) - gap;
+  const ks = kids(n.id).filter(k => !down ? Math.sign(k.x - n.x) === s : true);
+  const a = down ? {x: g.x, y: g.y + g.h/2} : anchorOut(g, s);
+  let y0 = ks.length && !n.collapsed ? Math.max(...ks.map(k => k.y)) + 46 : g.y - total/2 + H/2;
+  // keep the growing preview above the voice panel and on screen
+  const vp = $('voice').hidden ? 120 : $('voice').offsetHeight + 120, maxY = (cv.clientHeight - vp - view.y) / view.k - total + H/2, minY = (90 - view.y) / view.k + H/2;
+  if (!down) y0 = Math.max(minY, Math.min(y0, maxY));
+  const blink = Math.floor(performance.now() / 450) % 2;
+  items.forEach((it, i) => {
+    const w = Math.min(380, c.measureText(it.t).width + 30) + (it.kind === 'live' ? 10 : 0);
+    let x, y;
+    if (down){ x = g.x - w/2 + (i - (items.length - 1)/2) * 0; y = g.y + g.h/2 + 60 + i * (H + gap); }
+    else { x = s > 0 ? a.x + 70 : a.x - 70 - w; y = y0 + i * (H + gap); }
+    const near = down ? {x: x + w/2, y: y - H/2} : {x: s > 0 ? x : x + w, y};
+    c.globalAlpha = it.kind === 'live' ? .85 : .5;
+    c.setLineDash([5, 5]); c.lineWidth = 2; c.strokeStyle = col;
+    c.beginPath(); c.moveTo(a.x, a.y);
+    if (down) c.bezierCurveTo(a.x, a.y + 30, near.x, near.y - 30, near.x, near.y);
+    else c.bezierCurveTo(a.x + s*35, a.y, near.x - s*35, near.y, near.x, near.y);
+    c.stroke();
+    rr(c, x, y - H/2, w, H, H/2); c.fillStyle = col; c.globalAlpha = it.kind === 'live' ? .1 : .06; c.fill();
+    c.globalAlpha = it.kind === 'live' ? .95 : .55; c.stroke(); c.setLineDash([]);
+    c.fillStyle = th.ink; c.textAlign = 'left'; c.fillText(it.t, x + 15, y + 1);
+    if (it.kind === 'live' && blink){ const tx = x + 15 + c.measureText(it.t).width + 3; c.fillStyle = col; c.fillRect(tx, y - 9, 2, 18); }
+    if (it.kind === 'think'){ const ph = (performance.now() / 300) % 3; for (let d = 0; d < 3; d++){ c.globalAlpha = d <= ph ? .7 : .2; c.fillStyle = col; c.beginPath(); c.arc(x + w + 10 + d * 8 * (s > 0 || down ? 1 : -1) - (s < 0 && !down ? w + 20 : 0), y, 2.4, 0, Math.PI*2); c.fill(); } }
+  });
+  c.restore();
+}
 
 // spoken commands that need no AI
 function vCommand(t){
