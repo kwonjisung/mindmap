@@ -778,7 +778,7 @@ button{font:inherit;color:inherit}
     <button class="btn" id="vStop">멈추기</button></div>
   <div id="vLive" class="vlive">…</div>
   <ul id="vLog" class="vlog"></ul>
-  <div class="vtip">예: "준비물은 수영복, 상비약, 충전기" · "숙소 아래에 펜션" · "형제로 예산" · "되돌려" · "그만"</div>
+  <div class="vtip">예: "준비물은 수영복, 상비약, 충전기" · "숙소 아래에 펜션" · "형제로 예산" · "다크 테마로" · "모양 오른쪽으로" · "이거 빨간색으로" · "자동차 이모지 넣어" · "되돌려"</div>
 </div>
 
 <input id="editor" hidden aria-label="가지 글자">
@@ -3301,6 +3301,7 @@ function vGhostItems(){
   const out = [];
   const push = (text, kind) => {
     if (!text || V_CMD.test(vClean(text))) return;
+    const st = vStyle(text); if (st && (vMode !== 'ai' || vNorm(text).length <= 18)){ st.forEach(a => out.push({t: vStyleLabel(a), kind})); return; }
     let acts; try { acts = vRules(text); } catch(e){ acts = []; }
     acts.forEach(a => {
       const t = a.op === 'root' ? '◎ ' + a.text : a.children && a.children.length ? `${a.text} › ${a.children.map(c => c.text).join(' · ')}` : a.text;
@@ -3374,6 +3375,60 @@ function vRules(t){
   if (g && /,|그리고|하고|랑|및/.test(g[2])) return [{op:'add', parent: target, text: vClean(g[1]), children: parts(g[2]).map(text => ({text}))}];
   return parts(s).map(text => ({op:'add', parent: target, text}));
 }
+
+/* --- 말로 꾸미기: 테마 · 모양 · 글꼴 · 이모지 · 색 · 접기 --- */
+const V_THEME_ALIAS = {auto:['기본','원래','처음'], clean:['깔끔','화이트','흰','하얀','밝은'], midnight:['미드나잇','다크','어두운','검은','까만','야간','밤'], neon:['네온','아케이드'], pastel:['파스텔','부드러운'], ocean:['바다','오션'], forest:['숲','포레스트'], sunset:['노을','선셋'], mono:['흑백','인쇄','모노'], blueprint:['청사진','블루프린트'], chalk:['칠판','분필'], notebook:['공책','노트'], business:['비즈니스','회사','업무용'], retro:['레트로','빈티지'], candy:['캔디','사탕'], coralmint:['코랄','민트'], graphite:['그래파이트','흑연'], violet:['보랏빛','바이올렛','보라 밤'], rainbow:['무지개','컬러풀','알록달록','화려한'], spring:['봄꽃','봄','벚꽃'], coffee:['커피','갈색']};
+const V_LAYOUT_ALIAS = {both:['양쪽','좌우','가운데'], right:['오른쪽','우측'], left:['왼쪽','좌측'], down:['아래','조직도','위에서','세로'], tree:['목록','트리','리스트','들여쓰기']};
+const V_FONT_ALIAS = {noto:['깔끔한 고딕','기본 고딕','노토','고딕'], nanumgothic:['나눔고딕','나눔 고딕'], plex:['플렉스','ibm'], gowun:['고운','돋움'], dohyeon:['도현','굵은','제목체'], jua:['주아','둥근','귀여운'], myeongjo:['명조','나눔명조'], pen:['손글씨','펜','필기체']};
+const V_COLOR = [['빨간','빨강','레드','붉은'],['파란','파랑','블루','푸른'],['초록','녹색','그린','풀색'],['보라','퍼플','자주'],['주황','오렌지','노란','노랑','황금'],['분홍','핑크'],['청록','하늘','민트','시안'],['올리브','연두','카키'],['회색','그레이','검정','검은','까만']];
+const V_EMOJI = {'여행':'✈️','비행기':'✈️','자동차':'🚗','렌터카':'🚗','차':'🚗','집':'🏠','숙소':'🏨','호텔':'🏨','돈':'💰','예산':'💰','비용':'💰','음식':'🍽️','맛집':'🍜','밥':'🍚','커피':'☕','책':'📚','공부':'📚','학교':'🏫','회사':'🏢','일':'💼','업무':'💼','아이디어':'💡','전구':'💡','별':'⭐','하트':'❤️','사랑':'❤️','불':'🔥','중요':'🔥','체크':'✅','완료':'✅','경고':'⚠️','주의':'⚠️','시간':'⏰','시계':'⏰','달력':'📅','일정':'📅','목표':'🎯','과녁':'🎯','로켓':'🚀','출시':'🚀','운동':'💪','건강':'🏥','병원':'🏥','음악':'🎵','사진':'📷','카메라':'📷','바다':'🌊','산':'⛰️','꽃':'🌸','나무':'🌳','해':'☀️','날씨':'☀️','비':'☔','선물':'🎁','파티':'🎉','축하':'🎉','게임':'🎮','컴퓨터':'💻','노트북':'💻','전화':'📱','휴대폰':'📱','메일':'📧','질문':'❓','물음표':'❓','웃음':'😀','스마일':'😀','생각':'🤔','사람':'👤','가족':'👨‍👩‍👧','아이':'🧒','강아지':'🐶','고양이':'🐱','쇼핑':'🛒','장보기':'🛒','수영':'🏊','가방':'🎒','준비물':'🎒','문서':'📄','메모':'📝','연필':'✏️','도구':'🛠️','설정':'⚙️','자물쇠':'🔒','보안':'🔒','차트':'📊','그래프':'📈','성장':'📈','지도':'🗺️','깃발':'🚩','왕관':'👑','트로피':'🏆','우승':'🏆','열쇠':'🔑','번개':'⚡','아기':'👶','눈':'❄️','겨울':'❄️','여름':'🏖️','휴가':'🏖️','기차':'🚆','버스':'🚌','자전거':'🚲','피자':'🍕','케이크':'🎂','생일':'🎂','영화':'🎬','그림':'🎨','디자인':'🎨','고민':'🤔','약':'💊','상비약':'💊'};
+const vHasEmoji = x => /\p{Extended_Pictographic}/u.test(x || '');
+function vPick(map, text){
+  const q = vNorm(text); let best = null, bl = 0;
+  for (const k in map) for (const w of map[k]){ const v = vNorm(w); if (v && q.includes(v) && v.length > bl){ best = k; bl = v.length; } }
+  return best;
+}
+function vThemeKey(t){ const q = vNorm(t); const byName = THEMES.find(x => q.includes(vNorm(x.name))); return byName ? byName.key : vPick(V_THEME_ALIAS, t); }
+function vColorIdx(t){ const q = vNorm(t); let best = -1, bl = 0; V_COLOR.forEach((ws, i) => ws.forEach(w => { if (q.includes(w) && w.length > bl){ best = i; bl = w.length; } })); return best; }
+function vEmojiOf(t){
+  if (vHasEmoji(t)) return [...String(t).match(/\p{Extended_Pictographic}(️|‍\p{Extended_Pictographic})*/u)[0]].join('');
+  const q = vNorm(t); if (V_EMOJI[q]) return V_EMOJI[q];
+  let best = null, bl = 0; for (const k in V_EMOJI) if (q.includes(k) && k.length > bl){ best = V_EMOJI[k]; bl = k.length; }
+  return best;
+}
+const V_THIS = /^(이거|이것|이 가지|이가지|여기|지금 (거|가지)|선택한 (거|가지)|이)$/;
+const vTarget = x => { x = vClean(x || '').replace(/(을|를|은|는|이|가|에|에다가|의)$/, '').trim(); return !x || V_THIS.test(x) ? '#선택' : x; };
+// a whole sentence that only restyles the map: answered at once, no AI needed
+function vStyle(t){
+  const s = vClean(t).replace(/\s*(줘|주세요|줄래|줄래요|해 줘|해줘|해 주세요)$/, '').replace(/\s*(좀)\s*/g, ' ').trim();
+  const END = '(?:바꿔|바꾸기|변경|적용|해|하자|으로|로|칠해|만들어|넣어|붙여|달아|추가)?';
+  let m;
+  if (/(테마|모드|분위기|배경)/.test(s)){ const k = vThemeKey(s.replace(/(테마|모드|분위기|배경)/g, ' ')); if (k) return [{op:'theme', name:k}]; }
+  if (/(모양|형태|레이아웃|배치|방향)/.test(s)){ const k = vPick(V_LAYOUT_ALIAS, s); if (k) return [{op:'layout', name:k}]; }
+  if (/(글꼴|폰트|글씨체|서체|글씨)/.test(s)){ const k = vPick(V_FONT_ALIAS, s); if (k) return [{op:'font', name:k}]; }
+  if (/^(?:(.+?)\s+)?이모지\s*(?:를|은|는)?\s*(?:빼|지워|없애|삭제)/.test(s)){ m = /^(?:(.+?)\s+)?이모지/.exec(s); return [{op:'emoji', target: vTarget(m[1]), emoji:''}]; }
+  m = /^(?:(.+?)(?:에|에다가|에는)\s+)?(.+?)\s*이모지(?:를|로|으로)?\s*(넣어|붙여|달아|추가|바꿔|해)?$/.exec(s) || /^(?:(.+?)(?:에|에다가|에는)\s+)?이모지\s*(?:를)?\s*(.+?)(?:로|으로)?\s*(넣어|붙여|달아|추가|바꿔|해)?$/.exec(s);
+  if (m && /이모지/.test(s)){ const e = vEmojiOf(m[2]); if (e) return [{op:'emoji', target: vTarget(m[1]), emoji: e}]; }
+  if (/(색|색깔|컬러)/.test(s) || /(칠해)/.test(s)){
+    m = /^(?:(.+?)(?:을|를|은|는|이|가)?\s+)?(\S+?)\s*(?:색깔|색|컬러)?\s*(?:으로|로)?\s*(?:바꿔|칠해|해|변경|만들어|적용)?$/.exec(s);
+    const i = vColorIdx(s);
+    if (i >= 0){ const left = s.split(new RegExp(V_COLOR[i].join('|')))[0]; return [{op:'color', target: vTarget(left), color: i}]; }
+    if (/기본\s*(색|색깔)/.test(s)){ return [{op:'color', target: vTarget(s.split('기본')[0]), color: -1}]; }
+  }
+  m = /^(?:(.+?)\s+)?(접어|닫아|펼쳐|열어|펴)$/.exec(s);
+  if (m) return [{op: /접어|닫아/.test(m[2]) ? 'collapse' : 'expand', target: vTarget(m[1])}];
+  if (/^(정리|자동 ?정리|가지 정리|깔끔하게 정리)(해)?$/.test(s)) return [{op:'arrange'}];
+  return null;
+}
+function vStyleLabel(a){
+  if (a.op === 'theme') return '🎨 테마 · ' + ((THEMES.find(x => x.key === a.name) || {}).name || a.name);
+  if (a.op === 'layout') return '🧭 모양 · ' + ((LAYOUTS.find(x => x.key === a.name) || {}).name || a.name);
+  if (a.op === 'font') return '🔤 글꼴 · ' + ((FONTS.find(x => x.key === a.name) || {}).label || a.name);
+  if (a.op === 'emoji') return (a.emoji || '∅') + ' 이모지';
+  if (a.op === 'color') return '● 색 · ' + (a.color >= 0 ? V_COLOR[a.color][0] : '기본');
+  if (a.op === 'collapse') return '⊖ 접기'; if (a.op === 'expand') return '⊕ 펼치기'; if (a.op === 'arrange') return '↺ 정리';
+  return '';
+}
 async function vAI(t){
   const n = sel && N(sel) ? N(sel) : N(state.root);
   const md = mapToMarkdown().split('\n').slice(0, 120).join('\n');
@@ -3393,6 +3448,14 @@ ${md}
 - "지워/삭제" → delete, "~을 ~로 바꿔" → rename, "~로 가/선택" → select, "되돌려/취소" → undo, "새 주제" → root.
 - 맵에 이미 있는 가지와 같은 내용은 다시 만들지 마.
 - 이모지는 주요 묶음에만, 어울릴 때 1개.
+- 꾸미기 말도 동작으로 바꿔. 내용과 섞여 있으면 둘 다 넣어.
+  · 테마: {"op":"theme","name":"테마 이름"} — 쓸 수 있는 이름: ${THEMES.map(x => x.name).join(', ')}
+  · 모양(가지 뻗는 방향): {"op":"layout","name":"양쪽|오른쪽|왼쪽|아래로|목록형"}
+  · 글꼴: {"op":"font","name":"글꼴 이름"} — ${FONTS.map(f => f.label).join(', ')}
+  · 이모지: {"op":"emoji","target":"#선택 또는 가지 이름","emoji":"🚗"} (빼라면 emoji는 "")
+  · 색: {"op":"color","target":"#선택 또는 가지 이름","color":"빨강|파랑|초록|보라|주황|분홍|청록|올리브|회색|기본"}
+  · 접기/펼치기: {"op":"collapse"|"expand","target":"…"}, 자동 정리: {"op":"arrange"}
+  · "이거/이 가지/여기"는 target "#선택". 방금 만든 가지를 꾸미라는 말이면 그 가지 이름을 target으로.
 
 JSON으로만 답해:
 {"actions":[{"op":"add","parent":"#선택","text":"새 가지","emoji":"","children":[{"text":"하위"}]},{"op":"rename","target":"기존 이름","text":"새 이름"},{"op":"delete","target":"기존 이름"},{"op":"select","target":"기존 이름"},{"op":"root","text":"새 주제"},{"op":"undo"}]}`;
@@ -3401,6 +3464,17 @@ JSON으로만 답해:
 }
 async function voiceHandle(t){
   if (vCommand(t)) return;
+  // a short look-only sentence goes in at once; a long mixed one goes to AI (or is cut into clauses without AI)
+  const st = vStyle(t);
+  if (st && (vMode !== 'ai' || vNorm(t).length <= 18)){ vApply(st, t); return; }
+  if (vMode !== 'ai'){
+    const cl = vClean(t).split(/,\s*|\s+그리고\s+|(?<=(?:하|붙이|넣|바꾸|칠하|달|빼))고\s+/).filter(Boolean);
+    if (cl.length > 1){
+      const looks = [], rest = [];
+      cl.forEach(c => { const x = vStyle(c); if (x) looks.push(...x); else rest.push(c); });
+      if (looks.length){ vApply([...(rest.length ? vRules(rest.join(', ')) : []), ...looks], t); return; }
+    }
+  }
   let actions = null;
   if (vMode === 'ai'){
     try { actions = await vAI(t); }
@@ -3417,7 +3491,14 @@ function vApply(actions, heard){
     if (a.op === 'undo'){ undo(); notes.push('↶ 되돌림'); }
     if (a.op === 'select'){ const id = vFind(a.target); if (id){ sel = id; notes.push('● ' + N(id).text + ' 선택'); } }
   }
-  const edits = actions.filter(a => !['undo','select'].includes(a.op));
+  // map-wide looks: theme, shape, font
+  for (const a of actions){
+    if (a.op === 'theme'){ const k = THEMES.some(x => x.key === a.name) ? a.name : vThemeKey(a.name || ''); if (k){ mutate(() => { state.theme = k; }); try { renderThemes(); } catch(e){} notes.push(vStyleLabel({op:'theme', name:k})); } }
+    if (a.op === 'layout'){ const k = LAYOUTS.some(x => x.key === a.name) ? a.name : vPick(V_LAYOUT_ALIAS, a.name || ''); if (k){ setLayoutMode(k); notes.push(vStyleLabel({op:'layout', name:k})); } }
+    if (a.op === 'font'){ const k = FONTS.some(x => x.key === a.name) ? a.name : (FONTS.find(f => vNorm(f.label).includes(vNorm(a.name || '')) && a.name) || {}).key || vPick(V_FONT_ALIAS, a.name || ''); const f = FONTS.find(x => x.key === k); if (f){ ensureFont(f).then(() => { mutate(() => { state.font = f.key; }); arrangeSoon(); }); notes.push(vStyleLabel({op:'font', name:k})); } }
+    if (a.op === 'arrange'){ runLayout(true); notes.push('↺ 정리'); }
+  }
+  const edits = actions.filter(a => !['undo','select','theme','layout','font','arrange'].includes(a.op));
   if (edits.length) mutate(() => {
     const add = (pid, item, depthLeft) => {
       const text = vClean(item.text || '').slice(0, 60); if (!text || depthLeft < 0) return null;
@@ -3440,10 +3521,13 @@ function vApply(actions, heard){
         state.nodes[id] = {id, parent: null, text, emoji: '', x: r.x, y: r.y + 400, color: null, ord: state.seq}; last = id; notes.push('◎ 새 주제 ' + text);
       }
       else if (a.op === 'rename'){ const id = vFind(a.target); const text = vClean(a.text || ''); if (id && text){ notes.push(`✎ ${N(id).text} → ${text}`); N(id).text = text.slice(0, 60); last = id; } }
+      else if (a.op === 'emoji'){ const id = vFind(a.target || '#선택'); if (id){ const e = a.emoji ? (vHasEmoji(a.emoji) ? [...a.emoji.trim()].slice(0, 3).join('') : vEmojiOf(a.emoji)) : ''; if (e !== null && e !== undefined){ N(id).emoji = e || ''; notes.push((e || '∅') + ' 이모지 · ' + N(id).text); last = last || id; } } }
+      else if (a.op === 'color'){ const id = vFind(a.target || '#선택'); if (id && N(id).parent){ const i = typeof a.color === 'number' ? a.color : (/기본|원래/.test(a.color || '') ? -1 : vColorIdx(a.color || '')); if (i >= 0){ N(id).color = PALETTE[i]; notes.push('● ' + V_COLOR[i][0] + ' · ' + N(id).text); } else if (i === -1 && depth(N(id)) > 1){ N(id).color = null; notes.push('● 기본색 · ' + N(id).text); } last = last || id; } else if (id) notes.push('중심 주제는 테마 색을 따라가요'); }
+      else if (a.op === 'collapse' || a.op === 'expand'){ const id = vFind(a.target || '#선택'); if (id && kids(id).length){ N(id).collapsed = a.op === 'collapse'; notes.push((a.op === 'collapse' ? '⊖ 접음 · ' : '⊕ 펼침 · ') + N(id).text); } }
       else if (a.op === 'delete'){ const id = vFind(a.target); if (id && N(id).parent){ notes.push('✕ ' + N(id).text); for (const i of subtreeIds(id)) delete state.nodes[i]; prunePhotos(); if (sel && !state.nodes[sel]) sel = null; } }
     }
     // keep the place: the next sentence continues where this one went
-    if (last && state.nodes[last]) sel = last;
+    if (last && state.nodes[last] && edits.some(a => a.op === 'add' || a.op === 'root' || a.op === 'rename')) sel = last;
   });
   syncUI(); if (sel && N(sel)) ensureVisible(sel); redraw();
   notes.slice(0, 4).forEach(voiceLog);
