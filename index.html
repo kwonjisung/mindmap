@@ -148,6 +148,64 @@ button{font:inherit;color:inherit}
 .note{font-size:13px;color:var(--muted);line-height:1.55;margin:0}
 .actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 
+/* ---------- 생각의 하늘 (start screen) ---------- */
+#sky{display:none}
+#startWrap.skymode{background:#0B0F1A;padding:0;display:block}
+#startWrap.skymode #sky{display:block;position:absolute;inset:0;color:#E9ECF2;overflow:hidden}
+#startWrap.skymode #start{display:none}
+#startWrap.skymode.list #start{display:grid;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:min(780px,calc(100% - 32px));max-height:calc(100% - 32px)}
+#startWrap.skymode.list #skyDim{display:block}
+#skyDim{display:none;position:absolute;inset:0;z-index:2;background:rgba(6,9,16,.55);backdrop-filter:blur(3px)}
+#startWrap.aionly #start > *:not(#aiCard):not(.skyBackRow){display:none}
+.skyBackRow{display:none;justify-content:space-between;align-items:center}
+#startWrap.skymode .skyBackRow{display:flex}
+#skyCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#sky .sglass{background:rgba(14,18,28,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(233,236,242,.18);border-radius:14px}
+#sky button{font:inherit;color:inherit;cursor:pointer}
+#skyTop{position:absolute;left:max(20px, env(safe-area-inset-left, 0px));right:max(20px, env(safe-area-inset-right, 0px));top:18px;display:flex;align-items:flex-start;gap:14px;pointer-events:none}
+#skyTop > *{pointer-events:auto}
+#skyHello{font-family:"Gowun Batang",serif;font-size:17px;line-height:1.5}
+#skySub{font-size:12px;color:rgba(233,236,242,.62);margin-top:2px}
+#skyCrumb{margin-top:8px;font-size:12.5px;color:rgba(233,236,242,.62)}
+#skyCrumb a{color:#E9ECF2;cursor:pointer;border-bottom:1px dotted rgba(233,236,242,.5)}
+#skyCrumb b{font-weight:500;color:#E9ECF2}
+#skyTools{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+#sky .sseg{display:inline-flex;padding:3px;gap:2px}
+#sky .sseg button{background:none;border:0;border-radius:10px;padding:6px 11px;font-size:12px;color:rgba(233,236,242,.62)}
+#sky .sseg button[aria-pressed=true]{background:rgba(233,236,242,.14);color:#E9ECF2}
+#sky .sseg .lb{font-size:11px;color:rgba(233,236,242,.62);padding:6px 4px 6px 8px}
+#sky .spill{background:none;border:1px solid rgba(233,236,242,.2);border-radius:99px;padding:7px 12px;font-size:12.5px;white-space:nowrap}
+#sky .spill:hover{border-color:rgba(233,236,242,.6)}
+#sky .spill.main{background:#E9ECF2;color:#101318;border-color:#E9ECF2;font-weight:700}
+#skyBar{position:absolute;left:50%;bottom:max(22px, env(safe-area-inset-bottom, 0px));transform:translateX(-50%);width:min(700px,calc(100% - 32px));padding:14px 18px 12px}
+#skyQ{width:100%;background:none;border:0;outline:none;color:#E9ECF2;font-family:"Gowun Batang",serif;font-size:19px}
+#skyQ::placeholder{color:rgba(233,236,242,.42)}
+#skyHint{font-size:12px;color:rgba(233,236,242,.62);min-height:18px;margin-top:6px}
+#skyHint b{color:#FFD98A;font-weight:500}
+#skyBar .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+#sky .skbd{font-size:10.5px;border:1px solid currentColor;opacity:.6;border-radius:5px;padding:0 5px;margin-left:5px}
+#skyPanel,#skyGalPanel{position:absolute;right:max(20px, env(safe-area-inset-right, 0px));top:96px;width:300px;padding:18px;transform:translateX(360px);opacity:0;transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .3s;max-height:calc(100% - 290px);overflow:auto}
+#skyPanel.on,#skyGalPanel.on{transform:none;opacity:1}
+#sky .pgal{font-size:11.5px;letter-spacing:.04em;color:rgba(233,236,242,.62)}
+#sky h3{font-family:"Gowun Batang",serif;font-weight:700;font-size:21px;margin:6px 0 4px;line-height:1.35}
+#skyPMeta,#skyGDesc{font-size:12px;color:rgba(233,236,242,.62);line-height:1.6;margin:0}
+#skyPList{list-style:none;padding:0;margin:12px 0;font-size:13px;line-height:1.85}
+#skyPList li span{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:middle}
+#skyPList li small{color:rgba(233,236,242,.55);margin-left:6px}
+#sky #skyPOpen{width:100%;background:#E9ECF2;color:#101318;border:0;border-radius:10px;padding:10px;font-weight:700;font-size:13.5px}
+#sky .psub{font-size:11.5px;color:rgba(233,236,242,.62);margin:12px 0 5px}
+#skyPShapes{display:flex;gap:5px;flex-wrap:wrap}
+#skyPShapes button{background:rgba(233,236,242,.06);border:1px solid rgba(233,236,242,.18);border-radius:8px;padding:4px 8px;font-size:12px}
+#skyPShapes button[aria-pressed=true]{border-color:#FFD98A;color:#FFD98A}
+#skyPGalSel{width:100%;background:rgba(233,236,242,.08);color:#E9ECF2;border:1px solid rgba(233,236,242,.18);border-radius:8px;padding:7px;font:inherit;font-size:12.5px}
+#skyPGalSel option{background:#141926}
+#skyGList{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+#skyGList button{background:none;border:0;text-align:left;padding:5px 0;font-size:13px}
+#skyGList button:hover{color:#FFD98A}
+#skyGList small{color:rgba(233,236,242,.55);font-size:11.5px;margin-left:4px}
+#skyKeys{position:absolute;right:max(20px, env(safe-area-inset-right, 0px));bottom:30px;font-size:11.5px;color:rgba(233,236,242,.5);text-align:right;line-height:1.8}
+@media (max-width:1100px){#skyKeys{display:none}}
+@media (max-width:760px){#skyPanel,#skyGalPanel{top:auto;bottom:220px;left:12px;right:12px;width:auto;max-height:38%}#skyHello{font-size:15px}#skySub{display:none}#skyBar .row .spill{padding:6px 10px;font-size:12px}}
 #startWrap{position:fixed;inset:0;z-index:35;background:rgba(10,14,20,.42);display:grid;place-items:center;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:16px}
 #start{background:var(--surface);border-radius:22px;box-shadow:var(--shadow);width:min(780px,100%);max-height:calc(100% - 16px);overflow:auto;padding:24px;display:grid;gap:16px}
 .startHead{display:flex;gap:14px;align-items:center}
@@ -596,7 +654,40 @@ button{font:inherit;color:inherit}
 </div>
 
 <div id="startWrap" hidden>
+  <div id="sky" aria-label="생각의 하늘 — 내 맵들이 별자리로 떠 있어요">
+    <canvas id="skyCv" aria-hidden="true"></canvas>
+    <div id="skyTop">
+      <div><div id="skyHello">생각의 하늘</div><div id="skySub"></div><div id="skyCrumb"></div></div>
+      <div id="skyTools">
+        <div class="sseg sglass" id="skyModeSeg" role="group" aria-label="별자리 모양"><span class="lb">별자리 모양</span><button data-v="shape" aria-pressed="true">주제 그림</button><button data-v="tree" aria-pressed="false">가지 구조</button></div>
+        <button class="spill sglass" id="skyListBtn" title="내 맵을 목록으로 보고 복제·삭제해요">☰ 목록으로 보기</button>
+        <button class="spill sglass" id="skyClose" title="Esc">✕ 지금 맵으로</button>
+      </div>
+    </div>
+    <aside id="skyGalPanel" class="sglass" aria-live="polite"><div class="pgal">은하</div><h3 id="skyGTitle"></h3><p id="skyGDesc"></p><div id="skyGList"></div></aside>
+    <aside id="skyPanel" class="sglass" aria-live="polite">
+      <div class="pgal" id="skyPGal"></div><h3 id="skyPTitle"></h3><p id="skyPMeta"></p>
+      <ul id="skyPList"></ul>
+      <button id="skyPOpen">이어서 열기</button>
+      <div class="psub">별자리 모양</div><div id="skyPShapes"></div>
+      <div class="psub">어느 은하에 둘까요</div><select id="skyPGalSel" aria-label="은하 고르기"></select>
+    </aside>
+    <div id="skyBar" class="sglass">
+      <input id="skyQ" placeholder="새 별을 띄우거나, 하늘에서 생각을 찾아보세요" aria-label="새 맵 주제 또는 찾기" autocomplete="off" maxlength="80">
+      <div id="skyHint"></div>
+      <div class="row">
+        <button class="spill main" id="skyNewBtn">새 별 띄우기<span class="skbd">Enter</span></button>
+        <button class="spill" id="skyAIBtn">✨ AI로 펼치기<span class="skbd">⌘Enter</span></button>
+        <button class="spill" id="skyMicBtn">🎙 말로</button>
+        <button class="spill" id="skyImpBtn">☄ 가져오기</button>
+        <button class="spill" id="skyBlankBtn">빈 페이지</button>
+      </div>
+    </div>
+    <div id="skyKeys">← → 옮겨 다니기 · Enter 확대/열기 · Esc 물러나기<br>휠·두 손가락 확대 · 끌어서 둘러보기 · / 입력줄</div>
+    <div id="skyDim"></div>
+  </div>
   <div id="start" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <div class="skyBackRow"><button class="btn" id="skyBackList">← 하늘로 돌아가기</button><span class="aisub">Esc</span></div>
     <div class="startHead">
       <svg class="mark" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 13 C17 13 18 6 23 6" stroke="#E2553F" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M13 13 C17 13 18 20 23 20" stroke="#2C7BD6" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M13 13 C9 13 8 7 3 7" stroke="#16956C" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M13 13 C9 13 8 19 3 19" stroke="#C77A0A" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="13" cy="13" r="5" fill="currentColor"/></svg>
       <div><h2 id="startTitle">생각을 가지로 펼치면, 흩어진 아이디어 사이의 연결이 보입니다.</h2><p class="note">빈 페이지로 바로 그리거나, 예시나 AI로 시작해 보세요.</p></div>
@@ -2065,9 +2156,9 @@ function openStart(){
   $('startResume').hidden = !canResume;
   $('resumeTitle').textContent = (state.title || '제목 없는 마인드맵') + ' · 가지 ' + Object.keys(state.nodes).length + '개';
   $('startWrap').hidden = false; renderSamples(); renderMyMaps();
-  (canResume ? $('startResume') : $('startBlank')).focus();
+  skyOpen();
 }
-function closeStart(){ $('startWrap').hidden = true; }
+function closeStart(){ $('startWrap').hidden = true; $('startWrap').classList.remove('list', 'aionly'); skyClose(); }
 // start a NEW map; the one that was open stays in 내 맵
 function chooseMap(s){
   const prevTitle = canResume ? (state.title || '이전 맵') : null;
@@ -3084,7 +3175,7 @@ function closeRoom(){ const r = $('room'); r.hidden = true; r.classList.remove('
 let roomLeaving = false;
 const ease = t => 1 - Math.pow(1 - t, 3);
 function roomArrive(scene){
-  const el = $('startWrap').hidden ? $('board') : $('start');
+  const el = $('startWrap').hidden ? $('board') : $('sky');
   const c = 'arrive-' + scene; el.classList.remove(c); void el.offsetWidth; el.classList.add(c);
   setTimeout(() => el.classList.remove(c), 900);
 }
@@ -3533,6 +3624,431 @@ function vApply(actions, heard){
   notes.slice(0, 4).forEach(voiceLog);
   if (notes.length > 4) voiceLog(`… 외 ${notes.length - 4}개`);
 }
+
+/* ---------- 생각의 하늘: the start screen ----------
+   Saved maps float as constellations, grouped into galaxies by what they are about.
+   하늘 › 은하 › 별자리 : click to fly closer, Esc to step back. The bar at the bottom finds or starts a map. */
+const SKY_GAL = [
+  {id:'travel', name:'여행 은하', color:'#7FB7FF', desc:'떠나고 싶은 곳, 다녀온 곳의 계획과 기록', kw:/여행|휴가|숙소|비행|제주|부산|캠핑|호텔|관광|맛집|일정/},
+  {id:'work', name:'일 · 프로젝트 은하', color:'#FFB86B', desc:'기획, 창업, 목표처럼 만들어 가는 일들', kw:/창업|카페|가게|프로젝트|회사|업무|기획|목표|마케팅|앱|회의|전략|매출|고객|출시|게임/},
+  {id:'study', name:'공부 · 독서 은하', color:'#B79CFF', desc:'읽은 책과 배우는 것들의 정리', kw:/공부|독서|책|영어|일본어|시험|강의|수업|학습|정리 노트|논문|개념/},
+  {id:'life', name:'생활 · 가족 은하', color:'#7FE0C0', desc:'집, 가족, 몸과 하루의 일들', kw:/이사|집|아이|운동|가족|육아|건강|방학|요리|살림|쇼핑|선물|생일/},
+  {id:'idea', name:'아이디어 · 창작 은하', color:'#FF9CC8', desc:'떠오른 생각, 글감, 만들고 싶은 것들', kw:/아이디어|브레인|창작|글감|소설|디자인|그림|영상|유튜브|콘텐츠|음악/}
+];
+const SKY_SHAPES = (() => {
+  const circ = n => Array.from({length: n}, (_, i) => [Math.cos(i / n * Math.PI * 2 - Math.PI/2), Math.sin(i / n * Math.PI * 2 - Math.PI/2)]);
+  return {
+    plane: {name:'비행기', pts:[[0,-1],[.12,-.35],[1,.08],[1,.25],[.12,.08],[.1,.6],[.34,.8],[.34,.92],[0,.82],[-.34,.92],[-.34,.8],[-.1,.6],[-.12,.08],[-1,.25],[-1,.08],[-.12,-.35]]},
+    cup: {name:'커피잔', pts:[[-.7,-.5],[.5,-.5],[.5,-.3],[.88,-.25],[.88,.15],[.48,.2],[.4,.55],[.25,.7],[-.45,.7],[-.6,.55]]},
+    book: {name:'책', pts:[[-1,-.6],[-.1,-.45],[0,-.32],[.1,-.45],[1,-.6],[1,.6],[.1,.75],[0,.86],[-.1,.75],[-1,.6]]},
+    rocket: {name:'로켓', pts:[[0,-1],[.3,-.55],[.32,.3],[.62,.62],[.62,.88],[.25,.66],[0,.8],[-.25,.66],[-.62,.88],[-.62,.62],[-.32,.3],[-.3,-.55]]},
+    heart: {name:'하트', pts:Array.from({length: 18}, (_, i) => { const t = i / 18 * Math.PI * 2; return [16*Math.sin(t)**3/17, -(13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t))/17]; })},
+    house: {name:'집', pts:[[0,-1],[1,-.1],[.7,-.1],[.7,.9],[-.7,.9],[-.7,-.1],[-1,-.1]]},
+    mountain: {name:'산과 바다', pts:[[-1,.6],[-.45,-.3],[-.2,.05],[.15,-.8],[.55,-.05],[.75,-.25],[1,.6],[.5,.45],[0,.62],[-.5,.45]]},
+    leaf: {name:'잎사귀', pts:[[0,-1],[.55,-.5],[.62,.2],[.3,.7],[0,1],[-.3,.7],[-.62,.2],[-.55,-.5]]},
+    target: {name:'과녁', pts:circ(14)},
+    star: {name:'별', pts:Array.from({length: 10}, (_, i) => { const a = i / 10 * Math.PI * 2 - Math.PI/2, r = i % 2 ? .45 : 1; return [Math.cos(a)*r, Math.sin(a)*r]; })},
+    tent: {name:'텐트', pts:[[0,-1],[.9,.7],[.3,.7],[0,.1],[-.3,.7],[-.9,.7]]},
+    bulb: {name:'전구', pts:[[0,-1],[.55,-.8],[.8,-.3],[.6,.15],[.3,.4],[.3,.75],[-.3,.75],[-.3,.4],[-.6,.15],[-.8,-.3],[-.55,-.8]]},
+    note: {name:'음표', pts:[[-.2,-1],[.6,-.75],[.6,-.45],[0,-.65],[0,.55],[-.25,.85],[-.65,.8],[-.75,.5],[-.45,.3],[-.1,.35]]}
+  };
+})();
+const SKY_SHAPE_GUESS = [[/여행|비행|휴가|제주/,'plane'],[/카페|커피/,'cup'],[/책|독서|공부|노트|강의/,'book'],[/프로젝트|앱|개선|출시|창업|게임/,'rocket'],[/목표|계획|전략/,'target'],[/집|이사|살림/,'house'],[/바다|부산|산|등산/,'mountain'],[/캠핑/,'tent'],[/아이|가족|사랑|육아|명대사/,'heart'],[/운동|건강|영어|식물/,'leaf'],[/아이디어|브레인|기획/,'bulb'],[/음악|노래|공연/,'note']];
+const SKY_PAL = ['#FF8A7A','#7FB7FF','#6FE0B0','#C7A6FF','#FFD27A','#FF9CC8','#6FD6E6','#B8E07A'];
+const skyGuessShape = t => (SKY_SHAPE_GUESS.find(([r]) => r.test(t)) || [0, 'star'])[1];
+const skyGuessGal = t => (SKY_GAL.find(g => g.kw.test(t)) || {}).id || null;
+const SKY_MODE_KEY = STORE + '.skyMode';
+let skyMode = (() => { try { return localStorage.getItem(SKY_MODE_KEY) || 'shape'; } catch(e){ return 'shape'; } })();
+
+const sky = {cv: null, c: null, W: 0, H: 0, DPR: 1, maps: [], gals: [], cam: {x: 0, y: 0, z: .5}, fly: null, raf: 0, on: false,
+  level: 'sky', curG: null, curM: null, hoverG: null, hoverM: null, hoverS: -1, query: '', births: [], dust: [], galDust: {}, aiTried: false, samples: [],
+  ext: {x0: -400, x1: 400, y0: -300, y1: 300}, neb: {x: 0, y: -200, r: 260}};
+
+function skyTree(s){
+  const kids = {};
+  for (const id in s.nodes){ const n = s.nodes[id]; if (n.parent) (kids[n.parent] = kids[n.parent] || []).push(n); }
+  for (const k in kids) kids[k].sort((a, b) => (a.ord || 0) - (b.ord || 0));
+  const out = [], q = [[s.nodes[s.root], 0, -1, null]];
+  while (q.length && out.length < 48){
+    const [n, d, l1, parent] = q.shift(); const me = {t: (n.emoji ? n.emoji + ' ' : '') + (n.text || ''), d, l1, parent, kids: 0}; out.push(me);
+    (kids[n.id] || []).forEach((k, i) => { me.kids++; q.push([k, d + 1, d === 0 ? i : l1, me]); });
+  }
+  return out;
+}
+function skyOutline(pts, n){
+  const seg = pts.map((p, i) => { const q = pts[(i + 1) % pts.length]; return Math.hypot(q[0]-p[0], q[1]-p[1]); });
+  const L = seg.reduce((a, b) => a + b, 0), out = [];
+  for (let k = 0; k < n; k++){ let d = k / n * L, i = 0; while (d > seg[i] && i < seg.length - 1){ d -= seg[i]; i++; } const p = pts[i], q = pts[(i + 1) % pts.length], f = seg[i] ? d / seg[i] : 0; out.push([p[0] + (q[0]-p[0]) * f, p[1] + (q[1]-p[1]) * f]); }
+  return out;
+}
+function skyBuild(m){
+  const nodes = m.stars, n = nodes.length;
+  m.size = 46 + Math.min(n, 40) * 2.4;
+  const shape = skyMode === 'tree' || m.shape === 'tree' ? null : SKY_SHAPES[m.shape] || SKY_SHAPES.star;
+  m.outline = null;
+  if (!shape || n < 3){
+    const l1 = nodes.filter(x => x.d === 1);
+    nodes[0].p = [0, 0];
+    l1.forEach((x, i) => { const a = i / Math.max(1, l1.length) * Math.PI * 2 - Math.PI/2 + .2; x.a = a; x.p = [Math.cos(a) * .55, Math.sin(a) * .55]; });
+    nodes.filter(x => x.d >= 2).forEach(x => { const sib = nodes.filter(y => y.parent === x.parent), j = sib.indexOf(x), a = x.parent.a + (j - (sib.length - 1)/2) * (.9 / Math.max(1, x.d - 1)) * .5; x.a = a; x.p = [x.parent.p[0] + Math.cos(a) * .4 / Math.max(1, x.d - 1) ** .3, x.parent.p[1] + Math.sin(a) * .4 / Math.max(1, x.d - 1) ** .3]; });
+    m.edges = nodes.filter(x => x.parent).map(x => [x.parent.p, x.p]);
+  } else {
+    const pos = skyOutline(shape.pts, n), used = new Set(), step = n / n;
+    nodes.forEach((x, k) => { let j = Math.floor(k * step) % n; while (used.has(j)) j = (j + 1) % n; used.add(j); x.p = pos[j]; });
+    m.edges = pos.map((p, i) => [p, pos[(i + 1) % n]]);
+  }
+  m.outline = shape && n >= 3 ? shape.pts : null;
+}
+function skyPlace(){
+  const present = SKY_GAL.filter(g => sky.maps.some(m => m.g === g.id));
+  const n = present.length;
+  sky.gals = present.map((g, i) => {
+    const a = n === 1 ? 0 : i / n * Math.PI * 2 - Math.PI * .75, R = n === 1 ? 0 : n === 2 ? 520 : 680;
+    return {...g, x: Math.cos(a) * R, y: Math.sin(a) * R * .62};
+  });
+  const byG = {};
+  sky.maps.forEach(m => (byG[m.g || ''] = byG[m.g || ''] || []).push(m));
+  for (const g in byG){
+    const G = sky.gals.find(x => x.id === g), arr = byG[g].sort((a, b) => b.updated - a.updated);
+    arr.forEach((m, i) => {
+      if (!G){ const cols = Math.ceil(Math.sqrt(arr.length)); m.x = (i % cols - (cols - 1)/2) * 190 + (n ? 0 : 0); m.y = (n ? 60 : 0) + Math.floor(i / cols) * 170; return; }
+      const ring = i < 6 ? 0 : i < 14 ? 1 : 2, k = ring === 0 ? i : ring === 1 ? i - 6 : i - 14, cnt = ring === 0 ? Math.min(6, arr.length) : ring === 1 ? Math.min(8, arr.length - 6) : arr.length - 14;
+      const a = k / cnt * Math.PI * 2 + g.length * .7 + ring * .4, r = arr.length === 1 ? 0 : 190 + ring * 160;
+      m.x = G.x + Math.cos(a) * r; m.y = G.y + Math.sin(a) * r * .72;
+    });
+  }
+  // the loose stars sit in the middle; if there are galaxies around, give them room
+  if (n && byG['']){ byG[''].forEach(m => { m.y = Math.max(-80, Math.min(140, m.y)); }); }
+  sky.maps.forEach(skyBuild);
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  if (!sky.dust.length) sky.dust = Array.from({length: 900}, () => ({x: (rnd() - .5) * 4400, y: (rnd() - .5) * 3000, r: rnd() * 1.3 + .2, p: rnd() * 9, z: .3 + rnd() * .5}));
+  sky.galDust = {};
+  sky.gals.forEach(G => { sky.galDust[G.id] = Array.from({length: 240}, () => { const arm = Math.floor(rnd() * 2), t = rnd() * 3.4, a = t + arm * Math.PI + (rnd() - .5) * .7, r = 40 + t * 95 + (rnd() - .5) * 40; return {x: G.x + Math.cos(a) * r, y: G.y + Math.sin(a) * r * .62, r: rnd() * 1.4 + .3, p: rnd() * 9}; }); });
+  // world extent for the home view
+  const xs = sky.maps.map(m => m.x).concat(sky.gals.map(g => g.x)), ys = sky.maps.map(m => m.y).concat(sky.gals.map(g => g.y));
+  sky.ext = xs.length ? {x0: Math.min(...xs) - 330, x1: Math.max(...xs) + 330, y0: Math.min(...ys) - 300, y1: Math.max(...ys) + 260} : {x0: -400, x1: 400, y0: -300, y1: 300};
+  sky.neb = {x: (sky.ext.x0 + sky.ext.x1) / 2, y: sky.ext.y0 - (sky.maps.length ? 150 : -200), r: sky.maps.length ? 300 : 300};
+  sky.ext.y0 = Math.min(sky.ext.y0, sky.neb.y - sky.neb.r * .5 - 130);
+}
+async function skyLoad(){
+  let recs = libOK ? await DB.all('maps').catch(() => []) : [];
+  if (canResume && !recs.some(r => r.id === state.id)) recs.push({id: state.id, title: state.title, updated: Date.now(), data: JSON.stringify(state)});
+  sky.maps = [];
+  for (const r of recs){
+    let s; try { s = r.id === state.id && canResume ? state : JSON.parse(r.data); } catch(e){ continue; }
+    if (!valid(s)) continue;
+    const stars = skyTree(s), text = (s.title || '') + ' ' + stars.slice(0, 12).map(x => x.t).join(' ');
+    sky.maps.push({id: r.id, title: s.title || stars[0].t || '제목 없는 마인드맵', updated: r.id === state.id && canResume ? (savedAt || Date.now()) : r.updated, count: Object.keys(s.nodes).length,
+      g: s.galaxy !== undefined ? s.galaxy : (skyGuessGal(s.title || '') || skyGuessGal(text)), gBy: s.galaxyBy || null, shape: s.shape || (SKY_SHAPE_GUESS.some(([r]) => r.test(s.title || '')) ? skyGuessShape(s.title) : skyGuessShape(text)), shapeBy: s.shape ? 'saved' : null, stars, l1: stars.filter(x => x.d === 1), text});
+  }
+  skyPlace();
+  skyAIClassify();
+}
+// one quick AI pass for maps nobody has sorted yet; the rule guess shows until it answers
+async function skyAIClassify(){
+  if (sky.aiTried) return; sky.aiTried = true;
+  const todo = sky.maps.filter(m => !m.gBy).slice(0, 30); if (!todo.length) return;
+  let eng; try { eng = await aiEngine(); } catch(e){ return; }
+  if (eng !== 'claude' && eng !== 'key') return;
+  const prompt = `마인드맵들을 은하(주제 묶음)로 나누고, 각 맵의 주제에 어울리는 별자리 그림을 하나씩 골라 줘.
+은하: ${SKY_GAL.map(g => `${g.id}(${g.name})`).join(', ')}, 어디에도 안 맞으면 none
+그림: ${Object.entries(SKY_SHAPES).map(([k, v]) => `${k}(${v.name})`).join(', ')}
+맵 목록:
+${todo.map((m, i) => `${i}. ${m.title} — ${m.l1.slice(0, 8).map(x => x.t).join(', ')}`).join('\n')}
+JSON으로만: {"maps":[{"i":0,"galaxy":"travel","shape":"plane"}]}`;
+  try {
+    const r = await aiJSON(prompt, {quick: true});
+    for (const a of (r && r.maps) || []){
+      const m = todo[a.i]; if (!m) continue;
+      const g = a.galaxy === 'none' ? null : SKY_GAL.some(x => x.id === a.galaxy) ? a.galaxy : m.g;
+      const sh = SKY_SHAPES[a.shape] ? a.shape : m.shape;
+      m.g = g; m.gBy = 'ai'; if (!m.shapeBy){ m.shape = sh; }
+      skyUpdate(m.id, d => { d.galaxy = g; d.galaxyBy = 'ai'; if (!d.shape) d.shape = sh; });
+    }
+    skyPlace(); if (sky.curM) skyShowMap(sky.curM, true);
+  } catch(e){}
+}
+async function skyUpdate(id, fn){
+  if (canResume && id === state.id){ fn(state); saveNow(true); return; }
+  try { const rec = await DB.get('maps', id); if (!rec) return; const d = JSON.parse(rec.data); fn(d); rec.data = JSON.stringify(d); await DB.put('maps', rec); } catch(e){}
+}
+
+/* camera */
+const skyHomeZ = () => { const e = sky.ext; return Math.max(.2, Math.min(1.1, sky.W / (e.x1 - e.x0), (sky.H - 200) / (e.y1 - e.y0))); };
+const SKY_BAR = 85;
+function skyFlyTo(x, y, z, ms = 900){ sky.fly = {from: {...sky.cam}, to: {x, y, z}, t0: performance.now(), ms}; }
+const sw2s = (x, y) => [(x - sky.cam.x) * sky.cam.z + sky.W/2, (y - sky.cam.y) * sky.cam.z + sky.H/2];
+const ss2w = (x, y) => [(x - sky.W/2) / sky.cam.z + sky.cam.x, (y - sky.H/2) / sky.cam.z + sky.cam.y];
+const skyEase = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+const skyHome = () => { const e = sky.ext, z = skyHomeZ(); return [(e.x0 + e.x1) / 2, (e.y0 + e.y1) / 2 + SKY_BAR / z, z]; };
+function skyTime(){ const h = new Date().getHours(); return h >= 19 || h < 5 ? 'night' : h < 12 ? 'dawn' : 'day'; }
+const SKY_TIMES = {
+  night: {top:'#070A14', bot:'#141B30', glow:null, star:1, greet:'밤', label:'생각들이 떠 있는 밤하늘'},
+  dawn: {top:'#121A38', bot:'#4A3A5E', glow:'rgba(255,170,140,.28)', star:.65, greet:'오전', label:'새벽빛이 번지는 생각의 하늘'},
+  day: {top:'#0F141D', bot:'#22304A', glow:'rgba(140,190,255,.12)', star:.85, greet:'오후', label:'맑게 갠 생각의 하늘'}
+};
+const hexA = (hex, a) => { const v = parseInt(hex.slice(1), 16); return `rgba(${v>>16},${(v>>8)&255},${v&255},${a})`; };
+const skyMatch = m => sky.query && (m.title.includes(sky.query) || m.stars.some(s => s.t.includes(sky.query)));
+
+function skyDraw(now){
+  if (!sky.on) return;
+  const {c, W, H, cam} = sky;
+  if (sky.fly){ const f = sky.fly, k = Math.min(1, (now - f.t0) / f.ms), e = skyEase(k); cam.z = Math.exp(Math.log(f.from.z) + (Math.log(f.to.z) - Math.log(f.from.z)) * e); cam.x = f.from.x + (f.to.x - f.from.x) * e; cam.y = f.from.y + (f.to.y - f.from.y) * e; if (k >= 1) sky.fly = null; }
+  const tm = SKY_TIMES[skyTime()];
+  c.setTransform(sky.DPR, 0, 0, sky.DPR, 0, 0);
+  const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, tm.top); bg.addColorStop(1, tm.bot); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  if (tm.glow){ const g = c.createRadialGradient(W/2, H * 1.15, 0, W/2, H * 1.15, H * .95); g.addColorStop(0, tm.glow); g.addColorStop(1, 'transparent'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  c.fillStyle = '#fff';
+  for (const d of sky.dust){
+    const x = (d.x - cam.x * d.z) * Math.min(cam.z, 1.4) * .6 + W/2, y = (d.y - cam.y * d.z) * Math.min(cam.z, 1.4) * .6 + H/2;
+    if (x < -5 || y < -5 || x > W + 5 || y > H + 5) continue;
+    c.globalAlpha = (.25 + .3 * Math.sin(now / 1100 + d.p)) * tm.star; c.fillRect(x, y, d.r, d.r);
+  }
+  const lvl = sky.level, curG = sky.curG;
+  // galaxies
+  sky.gals.forEach(G => {
+    const [gx, gy] = sw2s(G.x, G.y), R = 330 * cam.z, on = curG === G.id, hv = sky.hoverG === G.id && lvl === 'sky';
+    const fade = lvl === 'sky' || on ? 1 : .45;
+    const neb = c.createRadialGradient(gx, gy, 0, gx, gy, R); neb.addColorStop(0, hexA(G.color, hv ? .26 : .17)); neb.addColorStop(.45, hexA(G.color, .07)); neb.addColorStop(1, 'transparent');
+    c.globalAlpha = fade; c.fillStyle = neb; c.beginPath(); c.ellipse(gx, gy, R, R * .7, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = G.color; const ds = Math.min(1.6, cam.z * 1.4);
+    for (const d of sky.galDust[G.id]){ const [x, y] = sw2s(d.x, d.y); if (x < 0 || y < 0 || x > W || y > H) continue; c.globalAlpha = (.18 + .3 * Math.sin(now / 900 + d.p)) * fade * tm.star; c.fillRect(x, y, d.r * ds, d.r * ds); }
+    const nameA = Math.max(0, Math.min(1, (2.1 - cam.z) / .8));
+    if (nameA > 0){
+      const cnt = sky.maps.filter(m => m.g === G.id).length;
+      c.globalAlpha = nameA * (hv ? 1 : .85); c.fillStyle = '#E9ECF2'; c.textAlign = 'center';
+      c.font = `700 ${Math.max(14, 15 * Math.min(1.3, cam.z * 1.8))}px "Gowun Batang", serif`; c.fillText(G.name, gx, gy - R * .86);
+      c.font = '12px "IBM Plex Sans KR", system-ui, sans-serif'; c.globalAlpha = nameA * .6; c.fillText(`별자리 ${cnt}개`, gx, gy - R * .86 + 18);
+    }
+  });
+  // sample nebula
+  { const nb = sky.neb, [sx, sy] = sw2s(nb.x, nb.y), R = nb.r * cam.z, first = !sky.maps.length;
+    c.globalAlpha = first ? .8 : .5; c.setLineDash([3, 6]); c.strokeStyle = 'rgba(233,236,242,.3)'; c.lineWidth = 1; c.beginPath(); c.ellipse(sx, sy, R, R * .5, 0, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
+    c.textAlign = 'center'; c.fillStyle = '#E9ECF2'; c.font = '700 13px "Gowun Batang", serif'; c.globalAlpha = first ? .9 : .65; c.fillText(first ? '예시 성운 · 하나를 눌러 펼쳐 보세요' : '예시 성운', sx, sy - R * .5 - 10);
+    c.font = `${Math.max(11, Math.min(14, 12 * cam.z * 1.6))}px "IBM Plex Sans KR", system-ui, sans-serif`;
+    sky.samples = SAMPLES.map((def, i) => { const a = i / SAMPLES.length * Math.PI * 2 - Math.PI/2, x = sx + Math.cos(a) * R * .6, y = sy + Math.sin(a) * R * .32 + 4; const label = def.root[1] + ' ' + def.title; const w = c.measureText(label).width; c.globalAlpha = sky.hoverS === i ? 1 : first ? .8 : .5; c.fillStyle = sky.hoverS === i ? '#FFD98A' : '#E9ECF2'; c.fillText(label, x, y); return {x0: x - w/2 - 6, x1: x + w/2 + 6, y0: y - 14, y1: y + 6, def}; });
+  }
+  // constellations
+  const recentId = canResume ? state.id : (sky.maps[0] || {}).id;
+  const named = new Set(sky.maps.slice().sort((a, b) => b.updated - a.updated).slice(0, 30).map(m => m.id));
+  sky.maps.forEach(m => {
+    const [mx, my] = sw2s(m.x, m.y), s = m.size * cam.z, G = sky.gals.find(g => g.id === m.g);
+    if (mx < -s * 2 || my < -s * 2 || mx > W + s * 2 || my > H + s * 2) return;
+    const fresh = Math.max(.35, 1 - (Date.now() - m.updated) / (40 * 864e5));
+    const dimmed = (curG && m.g !== curG && lvl !== 'sky') || (sky.query && !skyMatch(m));
+    const focus = sky.curM === m, hv = sky.hoverM === m;
+    const a = (dimmed ? .22 : 1) * (focus || hv ? 1 : .55 + .45 * fresh), col = G ? G.color : '#C9D4FF';
+    if (m.outline && m.stars.length < 14){ c.globalAlpha = a * (focus ? .22 : .13); c.strokeStyle = col; c.lineWidth = 1; c.setLineDash([2, 4]); c.beginPath(); m.outline.forEach((p, i) => i ? c.lineTo(mx + p[0] * s, my + p[1] * s) : c.moveTo(mx + p[0] * s, my + p[1] * s)); c.closePath(); c.stroke(); c.setLineDash([]); }
+    c.globalAlpha = a * (focus ? .75 : .42); c.strokeStyle = focus ? '#F2F4FF' : col; c.lineWidth = focus ? 1.4 : 1;
+    c.beginPath(); m.edges.forEach(([p, q]) => { c.moveTo(mx + p[0] * s, my + p[1] * s); c.lineTo(mx + q[0] * s, my + q[1] * s); }); c.stroke();
+    m.stars.forEach((st, i) => {
+      const x = mx + st.p[0] * s, y = my + st.p[1] * s;
+      const r = (st.d === 0 ? 3.6 : st.d === 1 ? 2.5 : 1.6) * Math.min(1.8, .7 + cam.z * .45);
+      const tw = .75 + .25 * Math.sin(now / (500 + i * 37) + i * 2.1) * fresh;
+      const sc = st.d === 0 ? (m.id === recentId ? '#FFD98A' : '#FFFFFF') : st.d === 1 ? SKY_PAL[st.l1 % SKY_PAL.length] : '#DDE3F0';
+      if (st.d <= 1){ const g = c.createRadialGradient(x, y, 0, x, y, r * 4.5); g.addColorStop(0, hexA(sc, .5 * a)); g.addColorStop(1, 'transparent'); c.globalAlpha = 1; c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 4.5, 0, Math.PI * 2); c.fill(); }
+      if (sky.query && st.t.includes(sky.query)){ c.strokeStyle = '#FFD98A'; c.lineWidth = 1.2; c.globalAlpha = .9; c.beginPath(); c.arc(x, y, r * 3 + 2 * Math.sin(now / 200), 0, Math.PI * 2); c.stroke(); }
+      c.globalAlpha = a * tw; c.fillStyle = sc; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+      if ((focus && cam.z > 2 && st.d >= 1 && st.d <= 2) || (cam.z > 3.6 && st.d === 1 && !dimmed)){
+        c.globalAlpha = Math.min(1, (cam.z - 2) / 1) * (st.d === 1 ? .95 : .7); c.fillStyle = st.d === 1 ? sc : '#C9D0DE';
+        c.font = `${st.d === 1 ? 500 : 400} ${st.d === 1 ? 12.5 : 11}px "IBM Plex Sans KR", system-ui, sans-serif`; c.textAlign = st.p[0] >= 0 ? 'left' : 'right';
+        c.fillText(st.t.length > 16 ? st.t.slice(0, 15) + '…' : st.t, x + (st.p[0] >= 0 ? 9 : -9), y + 4);
+      }
+    });
+    const tA = Math.max(0, Math.min(1, (cam.z - .28) / .35)) * (cam.z < .7 ? (named.has(m.id) ? .7 : 0) : 1);
+    if (tA > 0 || focus || hv){
+      c.textAlign = 'center'; c.globalAlpha = Math.max(tA, focus || hv ? 1 : 0) * (dimmed ? .3 : focus || hv ? 1 : .82); c.fillStyle = '#F2F4FF';
+      c.font = `700 ${Math.min(17, 11 + cam.z * 2.2)}px "Gowun Batang", serif`; c.fillText(m.title.length > 18 ? m.title.slice(0, 17) + '…' : m.title, mx, my + s * 1.05 + 16);
+      if (cam.z > 1.1 || hv){ c.font = '11px "IBM Plex Sans KR", system-ui, sans-serif'; c.globalAlpha *= .6; c.fillText(`${m.count - 1}가지 · ${ago(m.updated)}${m.id === recentId && canResume ? ' · 지금 연 맵' : ''}`, mx, my + s * 1.05 + 32); }
+    }
+    if (hv && !focus){ c.globalAlpha = .35; c.strokeStyle = '#F2F4FF'; c.setLineDash([2, 5]); c.beginPath(); c.arc(mx, my, s * 1.25, 0, Math.PI * 2); c.stroke(); c.setLineDash([]); }
+  });
+  sky.births = sky.births.filter(b => { const k = Math.min(1, (now - b.t0) / 700), e = skyEase(k); const x = b.sx + (b.tx - b.sx) * e, y = b.sy + (b.ty - b.sy) * e - Math.sin(e * Math.PI) * 120; const g = c.createRadialGradient(x, y, 0, x, y, 26); g.addColorStop(0, 'rgba(255,217,138,.95)'); g.addColorStop(1, 'transparent'); c.globalAlpha = 1; c.fillStyle = g; c.beginPath(); c.arc(x, y, 26, 0, Math.PI*2); c.fill(); if (k >= 1 && b.done){ const d = b.done; b.done = null; d(); } return k < 1; });
+  c.globalAlpha = 1;
+  sky.raf = requestAnimationFrame(skyDraw);
+}
+
+/* UI */
+function skyResize(){
+  if (!sky.cv) return;
+  sky.DPR = Math.min(2, devicePixelRatio || 1); sky.W = innerWidth; sky.H = innerHeight;
+  sky.cv.width = sky.W * sky.DPR; sky.cv.height = sky.H * sky.DPR;
+  if (sky.on && sky.level === 'sky' && !sky.fly){ const [x, y, z] = skyHome(); Object.assign(sky.cam, {x, y, z}); }
+}
+function skyCrumb(){
+  const G = sky.gals.find(g => g.id === sky.curG), parts = ['<a data-go="sky">하늘</a>'];
+  if (G) parts.push(sky.level === 'map' ? `<a data-go="gal">${G.name}</a>` : `<b>${G.name}</b>`);
+  else if (sky.curM) parts.push('<span>떠돌이 별</span>');
+  if (sky.curM) parts.push(`<b>${esc(sky.curM.title)}</b>`);
+  $('skyCrumb').innerHTML = parts.join(' › ');
+  $('skyCrumb').querySelectorAll('a').forEach(a => a.onclick = () => a.dataset.go === 'sky' ? skyGoSky() : skyGoGal(sky.curG));
+}
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+function skyGoSky(){ sky.level = 'sky'; sky.curG = null; sky.curM = null; const [x, y, z] = skyHome(); skyFlyTo(x, y, z); $('skyPanel').classList.remove('on'); $('skyGalPanel').classList.remove('on'); skyCrumb(); }
+function skyGoGal(id){
+  const G = sky.gals.find(g => g.id === id); if (!G) return skyGoSky();
+  sky.level = 'gal'; sky.curG = id; sky.curM = null;
+  const z = Math.min(sky.W / 950, (sky.H - 190) / 760); skyFlyTo(G.x + (sky.W > 900 ? 60 / z : 0), G.y + SKY_BAR / z, z);
+  $('skyPanel').classList.remove('on');
+  const list = sky.maps.filter(m => m.g === id).sort((a, b) => b.updated - a.updated);
+  $('skyGTitle').textContent = G.name; $('skyGDesc').textContent = `${G.desc} · 별자리 ${list.length}개`;
+  $('skyGList').innerHTML = list.map(m => `<button data-id="${m.id}">✦ ${esc(m.title)} <small>${m.count - 1}가지 · ${ago(m.updated)}</small></button>`).join('');
+  $('skyGList').querySelectorAll('button').forEach(b => b.onclick = () => skyShowMap(sky.maps.find(m => m.id === b.dataset.id)));
+  $('skyGalPanel').classList.add('on'); skyCrumb();
+}
+function skyShowMap(m, stay){
+  if (!m) return;
+  sky.level = 'map'; sky.curM = m; sky.curG = m.g;
+  if (!stay){ const z = Math.min(sky.W / (m.size * 5.2), (sky.H - 190) / (m.size * 3.6), 6); skyFlyTo(m.x + (sky.W > 900 ? m.size * .35 : 0), m.y + m.size * .25 + SKY_BAR / z, z); }
+  $('skyGalPanel').classList.remove('on');
+  const G = sky.gals.find(g => g.id === m.g) || SKY_GAL.find(g => g.id === m.g);
+  $('skyPGal').textContent = G ? G.name : '떠돌이 별 · 아직 은하 없음';
+  $('skyPTitle').textContent = m.title;
+  $('skyPMeta').textContent = `${m.count - 1}가지 · ${ago(m.updated)} 고침${canResume && m.id === state.id ? ' · 지금 연 맵' : ''}`;
+  $('skyPList').innerHTML = m.l1.slice(0, 10).map((k, i) => { const sub = m.stars.filter(x => x.parent === k).slice(0, 4).map(x => esc(x.t)).join(' · '); return `<li><span style="background:${SKY_PAL[i % SKY_PAL.length]}"></span>${esc(k.t)}${sub ? `<small>${sub}</small>` : ''}</li>`; }).join('') || '<li class="aisub">아직 가지가 없어요</li>';
+  $('skyPOpen').textContent = canResume && m.id === state.id ? '이 맵으로 돌아가기' : '이어서 열기';
+  $('skyPShapes').innerHTML = Object.entries(SKY_SHAPES).map(([k, v]) => `<button data-s="${k}" aria-pressed="${k === m.shape}">${v.name}</button>`).join('') + `<button data-s="tree" aria-pressed="${m.shape === 'tree'}">가지 구조</button>`;
+  $('skyPShapes').querySelectorAll('button').forEach(b => b.onclick = () => { m.shape = b.dataset.s; m.shapeBy = 'user'; skyBuild(m); skyUpdate(m.id, d => { d.shape = m.shape; }); skyShowMap(m, true); });
+  $('skyPGalSel').innerHTML = SKY_GAL.map(g => `<option value="${g.id}" ${g.id === m.g ? 'selected' : ''}>${g.name}</option>`).join('') + `<option value="" ${!m.g ? 'selected' : ''}>은하 없이 두기</option>`;
+  $('skyPGalSel').onchange = e => { m.g = e.target.value || null; m.gBy = 'user'; skyUpdate(m.id, d => { d.galaxy = m.g; d.galaxyBy = 'user'; }); skyPlace(); toast(`'${m.title}'을(를) ${e.target.selectedOptions[0].text}(으)로 옮겼어요`); skyShowMap(m); };
+  $('skyPanel').classList.add('on'); skyCrumb();
+}
+function skyOpenMap(m){ if (!m) return; if (canResume && m.id === state.id) closeStart(); else openMap(m.id); }
+$('skyPOpen').onclick = () => skyOpenMap(sky.curM);
+
+function skyHit(x, y){
+  const s = sky.samples.find(b => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1);
+  if (s) return {s};
+  const [wx, wy] = ss2w(x, y);
+  const m = sky.maps.find(m => Math.hypot(m.x - wx, m.y - wy) < m.size * 1.25 && (sky.cam.z > .45 || sky.level !== 'sky' || sky.gals.length === 0));
+  const g = sky.gals.find(g => Math.hypot(g.x - wx, (g.y - wy) / .7) < 330);
+  return {m, g};
+}
+function skyPickSample(def){ chooseMap(arrange(buildSample(def))); autoRelayout = true; }
+
+function skyInitDom(){
+  sky.cv = $('skyCv'); sky.c = sky.cv.getContext('2d');
+  const pts = new Map(); let drag = null, pinch = null;
+  sky.cv.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); sky.cv.setPointerCapture(e.pointerId);
+    if (pts.size === 2){ const [a, b] = [...pts.values()]; pinch = {d: Math.hypot(a[0]-b[0], a[1]-b[1]), z: sky.cam.z}; drag = null; }
+    else drag = {x: e.clientX, y: e.clientY, cx: sky.cam.x, cy: sky.cam.y, moved: false}; });
+  sky.cv.addEventListener('pointermove', e => {
+    if (pts.has(e.pointerId)) pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch && pts.size === 2){ const [a, b] = [...pts.values()]; sky.fly = null; sky.cam.z = Math.max(.15, Math.min(8, pinch.z * Math.hypot(a[0]-b[0], a[1]-b[1]) / pinch.d)); return; }
+    if (drag){ const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true; if (drag.moved){ sky.fly = null; sky.cam.x = drag.cx - dx / sky.cam.z; sky.cam.y = drag.cy - dy / sky.cam.z; } return; }
+    const h = skyHit(e.clientX, e.clientY);
+    sky.hoverS = h.s ? sky.samples.indexOf(h.s) : -1; sky.hoverM = h.m || null; sky.hoverG = h.g ? h.g.id : null;
+    sky.cv.style.cursor = h.s || h.m || (sky.level === 'sky' && h.g) ? 'pointer' : 'grab';
+  });
+  const up = e => {
+    pts.delete(e.pointerId); if (pinch){ if (pts.size < 2) pinch = null; drag = null; return; }
+    const d = drag; drag = null; if (!d || d.moved) return;
+    const h = skyHit(e.clientX, e.clientY);
+    if (h.s) return skyPickSample(h.s.def);
+    if (sky.level === 'sky'){ if (h.g && !(h.m && sky.cam.z > 1)) skyGoGal(h.g.id); else if (h.m) skyShowMap(h.m); return; }
+    if (h.m){ if (h.m === sky.curM) skyOpenMap(h.m); else skyShowMap(h.m); return; }
+    if (sky.level === 'map' && sky.curG) skyGoGal(sky.curG); else if (h.g && h.g.id !== sky.curG) skyGoGal(h.g.id); else skyGoSky();
+  };
+  sky.cv.addEventListener('pointerup', up); sky.cv.addEventListener('pointercancel', e => { pts.delete(e.pointerId); pinch = null; drag = null; });
+  sky.cv.addEventListener('wheel', e => { e.preventDefault(); sky.fly = null; const [wx, wy] = ss2w(e.clientX, e.clientY); sky.cam.z = Math.max(.15, Math.min(8, sky.cam.z * Math.exp(-e.deltaY * .0015))); const [nx, ny] = ss2w(e.clientX, e.clientY); sky.cam.x += wx - nx; sky.cam.y += wy - ny; }, {passive: false});
+  addEventListener('resize', skyResize);
+
+  const q = $('skyQ');
+  q.addEventListener('input', () => {
+    sky.query = q.value.trim();
+    if (!sky.query){ $('skyHint').innerHTML = sky.maps.length ? '적으면 관련된 별이 빛나요 · Enter로 어울리는 은하에 새 별을 띄워요' : '중심이 될 생각 한 줄을 적고 Enter — 첫 별이 떠요'; return; }
+    const hits = sky.maps.filter(skyMatch), G = SKY_GAL.find(g => g.id === skyGuessGal(sky.query));
+    $('skyHint').innerHTML = (hits.length ? `<b>별자리 ${hits.length}개</b>가 빛나요 (${hits.slice(0, 3).map(m => esc(m.title)).join(', ')}) · ` : '') + `Enter: <b>${G ? G.name : '떠돌이 별'}</b>에 새 별 띄우기`;
+  });
+  q.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    if (e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); (e.metaKey || e.ctrlKey) ? skyAI() : skyNew(); }
+    else if (e.key === 'Escape'){ e.stopPropagation(); if (q.value){ q.value = ''; q.dispatchEvent(new Event('input')); } else q.blur(); }
+    else if (e.key === 'ArrowDown' && sky.query){ const hit = sky.maps.find(skyMatch); if (hit){ e.preventDefault(); q.blur(); skyShowMap(hit); } }
+  });
+  $('skyNewBtn').onclick = skyNew;
+  $('skyAIBtn').onclick = skyAI;
+  $('skyMicBtn').onclick = () => { const t = q.value.trim(); skyNewMap(t); micToggle(); };
+  $('skyImpBtn').onclick = () => openImport();
+  $('skyBlankBtn').onclick = () => startBlankMap();
+  $('skyListBtn').onclick = () => skyList(true);
+  $('skyBackList').onclick = () => skyList(false);
+  $('skyClose').onclick = () => closeStart();
+  $('skyModeSeg').querySelectorAll('button').forEach(b => b.onclick = () => {
+    skyMode = b.dataset.v; try { localStorage.setItem(SKY_MODE_KEY, skyMode); } catch(e){}
+    $('skyModeSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    sky.maps.forEach(skyBuild); if (sky.curM) skyShowMap(sky.curM, true);
+  });
+  $('skyModeSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === skyMode));
+}
+function skyNewMap(t){
+  const s = blankMap();
+  if (t){ s.title = t; s.nodes.n0.text = t; s.nodes.n0.emoji = ''; s.shape = skyGuessShape(t); }
+  chooseMap(s); sel = 'n0'; syncUI();
+  return s;
+}
+function skyNew(){
+  const t = $('skyQ').value.trim();
+  if (!t){ $('skyQ').focus(); $('skyHint').innerHTML = '먼저 중심이 될 생각을 한 줄 적어 주세요 · 바로 그리려면 <b>빈 페이지</b>'; return; }
+  const r = $('skyQ').getBoundingClientRect(), G = sky.gals.find(g => g.id === skyGuessGal(t));
+  const [tx, ty] = G ? sw2s(G.x, G.y) : [sky.W / 2, sky.H * .4];
+  sky.births.push({sx: r.left + r.width / 2, sy: r.top, tx, ty, t0: performance.now(), done: () => { skyNewMap(t); $('skyQ').value = ''; sky.query = ''; toast(`새 별 '${t}'을(를) 띄웠어요 · Tab으로 가지를 뻗어 보세요`); }});
+}
+function skyAI(){
+  const t = $('skyQ').value.trim();
+  skyList(true, true);
+  if (t) $('aiTopic').value = t;
+  setTimeout(() => (t ? $('aiGo') : $('aiTopic')).focus(), 50);
+}
+function skyList(on, aiOnly){
+  const w = $('startWrap');
+  w.classList.toggle('list', !!on); w.classList.toggle('aionly', !!(on && aiOnly));
+  if (on && !aiOnly) setTimeout(() => $('startBlank') && $('startBlank').focus(), 30);
+  if (!on) $('skyQ').focus({preventScroll: true});
+}
+// keys while the sky is up (before the board's own shortcuts see them)
+window.addEventListener('keydown', e => {
+  if (!sky.on || $('startWrap').hidden || !$('room').hidden || !$('impWrap').hidden) return;
+  const w = $('startWrap');
+  if (w.classList.contains('list')){ if (e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); skyList(false); } return; }
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+  if (e.key === 'Escape'){ stop(); if (sky.level === 'map') sky.curG ? skyGoGal(sky.curG) : skyGoSky(); else if (sky.level === 'gal') skyGoSky(); else if (canResume) closeStart(); return; }
+  if (e.key === '/'){ stop(); $('skyQ').focus(); return; }
+  if (e.key === '+' || e.key === '='){ stop(); skyFlyTo(sky.cam.x, sky.cam.y, Math.min(8, sky.cam.z * 1.4), 300); return; }
+  if (e.key === '-' || e.key === '_'){ stop(); skyFlyTo(sky.cam.x, sky.cam.y, Math.max(.15, sky.cam.z / 1.4), 300); return; }
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+    stop(); const dir = e.key === 'ArrowRight' ? 1 : -1;
+    if (sky.level === 'sky' && sky.gals.length){ const i = sky.gals.findIndex(g => g.id === sky.curG); skyGoGal(sky.gals[(i + dir + sky.gals.length) % sky.gals.length].id); return; }
+    const list = sky.maps.filter(m => sky.level === 'sky' ? true : m.g === sky.curG).sort((a, b) => b.updated - a.updated); if (!list.length) return;
+    const i = list.indexOf(sky.curM); skyShowMap(list[(i + dir + list.length) % list.length]); return;
+  }
+  if (e.key === 'Enter'){ stop(); if (sky.level === 'map') skyOpenMap(sky.curM); else if (sky.level === 'gal'){ const list = sky.maps.filter(m => m.g === sky.curG).sort((a, b) => b.updated - a.updated); if (list[0]) skyShowMap(list[0]); } else if (sky.maps.length) skyShowMap(sky.maps.slice().sort((a, b) => b.updated - a.updated)[0]); else $('skyQ').focus(); return; }
+  if (e.key.length === 1 && !e.repeat){ $('skyQ').focus(); }   // just start typing
+}, true);
+
+async function skyOpen(){
+  if (!sky.cv) skyInitDom();
+  const w = $('startWrap'); w.classList.add('skymode'); w.classList.remove('list', 'aionly');
+  const tm = SKY_TIMES[skyTime()], d = new Date();
+  $('skyHello').textContent = `${tm.greet} ${d.getHours() % 12 || 12}시 ${String(d.getMinutes()).padStart(2, '0')}분, ${tm.label}`;
+  $('skyClose').hidden = !canResume;
+  $('skyMicBtn').hidden = $('micBtn') ? $('micBtn').hidden : true;
+  sky.level = 'sky'; sky.curG = null; sky.curM = null; sky.query = ''; $('skyQ').value = '';
+  $('skyPanel').classList.remove('on'); $('skyGalPanel').classList.remove('on');
+  sky.on = true; skyResize();
+  await skyLoad();
+  $('skySub').textContent = sky.maps.length ? `내 맵 ${sky.maps.length}개가 별자리로 떠 있어요 · 은하를 누르면 가까이, 별자리를 누르면 미리 봐요` : '아직 별이 없어요 · 아래에 첫 생각을 적거나 예시 성운에서 하나를 골라 보세요';
+  $('skyQ').dispatchEvent(new Event('input'));
+  const [x, y, z] = skyHome(); Object.assign(sky.cam, {x, y: y, z: z * .7}); skyFlyTo(x, y, z, 1200);
+  skyCrumb();
+  cancelAnimationFrame(sky.raf); sky.raf = requestAnimationFrame(skyDraw);
+  if (matchMedia('(pointer: fine)').matches && $('room').hidden) $('skyQ').focus({preventScroll: true});
+}
+function skyClose(){ sky.on = false; cancelAnimationFrame(sky.raf); }
+try { Object.defineProperty(window, "__saenggakgajiSky", {value: sky}); } catch(e){}
 
 /* ---------- export ---------- */
 const exp = {fmt:'png', paper:'a4', bg:'white', split:0};
