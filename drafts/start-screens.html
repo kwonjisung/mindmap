@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생각가지 · 시작 화면 시안 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+:root{--ui:"Noto Sans KR",system-ui,sans-serif;--serif:"Gowun Batang",serif;--pen:"Nanum Pen Script",cursive}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:var(--ui);background:#F4F2EE;color:#1F2430}
+.wrap{display:grid;grid-template-columns:280px 1fr;height:100vh}
+nav{padding:22px 18px;border-right:1px solid #E3DFD6;overflow:auto;background:#FBFAF7}
+nav h1{font-size:16px;margin:0 0 4px}
+nav p.lead{font-size:12.5px;line-height:1.6;color:#6B6F7A;margin:0 0 16px}
+nav button{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:12px;padding:11px 12px;margin-bottom:6px;cursor:pointer;font:inherit;color:inherit}
+nav button:hover{background:#F1EEE7}
+nav button[aria-pressed=true]{background:#fff;border-color:#DCD6CA;box-shadow:0 2px 10px rgba(40,30,10,.06)}
+nav b{font-size:14px;display:flex;gap:6px;align-items:center}
+nav small{display:block;font-size:12px;color:#7A7E88;margin-top:3px;line-height:1.5}
+.tag{font-size:10.5px;font-weight:700;background:#1E2A44;color:#fff;border-radius:99px;padding:2px 7px}
+.opinion{margin-top:18px;padding:14px;border-radius:12px;background:#fff;border:1px solid #E3DFD6;font-size:12.5px;line-height:1.7;color:#444}
+.opinion b{display:block;margin-bottom:4px;font-size:13px;color:#1F2430}
+main{display:grid;grid-template-rows:1fr auto;min-width:0}
+.stage{position:relative;overflow:hidden}
+.scene{position:absolute;inset:0;display:none}
+.scene.on{display:block;animation:fade .5s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.desc{padding:14px 22px;border-top:1px solid #E3DFD6;background:#FBFAF7;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:18px;font-size:12.5px;line-height:1.65;color:#4A4E58}
+.desc h4{margin:0 0 3px;font-size:12px;color:#1F2430}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:6px 12px;font-size:12.5px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer;font-family:var(--ui)}
+.kbd{font-size:11px;opacity:.7;border:1px solid currentColor;border-radius:5px;padding:0 5px;margin-left:4px}
+input.free{background:none;border:none;outline:none;font:inherit;color:inherit;width:100%}
+
+/* ---------- 1. 밤의 책상 ---------- */
+#s1{background:radial-gradient(ellipse 60% 70% at 50% 40%, #3A2E22 0%, #221A13 55%, #140F0B 100%);color:#F3E9DA}
+#s1 .lamp{position:absolute;left:50%;top:-140px;width:900px;height:700px;transform:translateX(-50%);background:radial-gradient(closest-side, rgba(255,210,140,.22), transparent);pointer-events:none}
+#s1 .hello{position:absolute;left:40px;top:30px;font-family:var(--serif);font-size:15px;opacity:.75}
+#s1 .note{position:absolute;left:50%;top:50%;width:min(520px,46%);aspect-ratio:1.25;transform:translate(-50%,-52%) rotate(-1.2deg);background:#FBF6EC;color:#2C2A33;border-radius:4px;box-shadow:0 30px 60px rgba(0,0,0,.45),0 2px 0 #E9DFCB;padding:34px 38px;background-image:repeating-linear-gradient(transparent 0 33px, rgba(60,80,140,.13) 33px 34px)}
+#s1 .note .q{font-family:var(--serif);font-size:13px;color:#8A7F6C}
+#s1 .note input{font-family:var(--pen);font-size:34px;margin-top:10px;color:#22305E}
+#s1 .note .act{position:absolute;bottom:22px;left:38px;right:38px;display:flex;gap:8px;flex-wrap:wrap;color:#3B4A7A}
+#s1 .note .act .chip{font-size:12px}
+#s1 .shelf{position:absolute;left:40px;top:90px;bottom:120px;width:150px;display:flex;flex-direction:column;gap:10px}
+#s1 .shelf .lbl{font-size:11px;letter-spacing:.12em;opacity:.55}
+#s1 .book{height:46px;border-radius:3px 7px 7px 3px;padding:0 12px;display:flex;align-items:center;font-size:13px;color:#fff;box-shadow:inset 6px 0 0 rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.35);cursor:pointer;transition:transform .2s;position:relative}
+#s1 .book:hover{transform:translateX(8px)}
+#s1 .book small{margin-left:auto;opacity:.7;font-size:11px}
+#s1 .book.latest::after{content:"이어서";position:absolute;right:-48px;font-size:11px;background:#E2553F;padding:3px 7px;border-radius:0 4px 4px 0;color:#fff}
+#s1 .cards{position:absolute;right:56px;top:110px;width:200px}
+#s1 .cards .lbl{font-size:11px;letter-spacing:.12em;opacity:.55;margin-bottom:10px}
+#s1 .icard{background:#F7F0E2;color:#3A3328;border-radius:3px;padding:12px 14px;font-size:13px;box-shadow:0 10px 20px rgba(0,0,0,.35);margin-bottom:-2px;cursor:pointer;transition:transform .2s;border-top:4px solid var(--c)}
+#s1 .icard:nth-child(odd){transform:rotate(2deg)} #s1 .icard:nth-child(even){transform:rotate(-2.5deg)}
+#s1 .icard:hover{transform:translateY(-10px) rotate(0)}
+#s1 .tray{position:absolute;left:40px;bottom:34px;font-size:12.5px;opacity:.8;border:1px dashed rgba(243,233,218,.4);border-radius:10px;padding:12px 16px}
+#s1 .pen{position:absolute;right:60px;bottom:40px;font-size:12.5px;opacity:.85;text-align:right;max-width:240px;line-height:1.6}
+
+/* ---------- 2. 씨앗 심기 ---------- */
+#s2{background:linear-gradient(#F7F6F0,#EEF1E6);color:#1E2E26}
+#s2 svg.grow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#s2 .center{z-index:2;position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;width:min(560px,70%)}
+#s2 .center .q{display:inline-block;background:rgba(247,246,240,.9);padding:2px 10px;border-radius:8px;font-family:var(--serif);font-size:15px;color:#5E6E62;margin-bottom:14px}
+#s2 .seed{display:flex;align-items:center;gap:10px;background:#fff;border-radius:99px;padding:14px 22px;box-shadow:0 14px 40px rgba(40,70,50,.14);font-family:var(--serif);font-size:22px}
+#s2 .seed .dot{width:14px;height:14px;border-radius:50%;background:#3E7D4F;flex:none;box-shadow:0 0 0 6px rgba(62,125,79,.15)}
+#s2 .how{margin-top:14px;background:rgba(247,246,240,.9);border-radius:99px;padding:4px 12px;display:inline-flex;font-size:12.5px;color:#5E6E62;display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+#s2 .how span{opacity:.9}
+#s2 .lv{display:inline-flex;gap:4px;margin-left:6px}
+#s2 .lv i{font-style:normal;width:22px;height:22px;border-radius:50%;border:1px solid #9DB3A2;display:inline-grid;place-items:center;font-size:11px}
+#s2 .lv i.on{background:#3E7D4F;color:#fff;border-color:#3E7D4F}
+#s2 .packets{position:absolute;left:0;right:0;bottom:34px;display:flex;justify-content:center;gap:14px}
+#s2 .pk{width:118px;padding:12px 10px 10px;border-radius:10px 10px 4px 4px;background:#fff;border:1px solid #DDE5D9;font-size:12.5px;text-align:center;cursor:pointer;transition:transform .2s}
+#s2 .pk:hover{transform:translateY(-6px)}
+#s2 .pk em{display:block;font-style:normal;font-size:22px;margin-bottom:4px}
+#s2 .pk.blank{border-style:dashed;color:#5E6E62}
+#s2 .garden{position:absolute;left:34px;top:28px}
+#s2 .garden .lbl{font-size:11px;letter-spacing:.12em;color:#7A8A7E;margin-bottom:8px}
+#s2 .sprout{display:flex;align-items:flex-end;gap:8px;font-size:13px;margin-bottom:8px;cursor:pointer}
+#s2 .sprout svg{flex:none}
+#s2 .sprout small{color:#7A8A7E}
+#s2 .imp{position:absolute;right:34px;top:30px;font-size:12.5px;color:#5E6E62}
+
+/* ---------- 3. 생각의 별자리 ---------- */
+#s3{background:radial-gradient(ellipse at 50% 120%, #1D2433 0%, #101318 60%);color:#E9ECF2}
+#s3 canvas{position:absolute;inset:0}
+#s3 .hello{position:absolute;left:40px;top:30px;font-family:var(--serif);font-size:15px;opacity:.8}
+#s3 .hello small{display:block;font-family:var(--ui);font-size:12px;opacity:.6;margin-top:4px}
+#s3 .bar{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);width:min(620px,74%);border:1px solid rgba(233,236,242,.25);border-radius:16px;padding:14px 18px;background:rgba(16,19,24,.6);backdrop-filter:blur(6px)}
+#s3 .bar input{font-family:var(--serif);font-size:19px}
+#s3 .bar .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;font-size:12px;opacity:.85}
+#s3 .tip{position:absolute;pointer-events:none;background:#F2F3F5;color:#101318;font-size:12px;padding:6px 10px;border-radius:8px;transform:translate(-50%,-140%);white-space:nowrap;display:none}
+
+/* ---------- 4. 생각의 서재 ---------- */
+#s4{background:#EFE6D8;color:#3A2A1F}
+#s4 .wall{position:absolute;left:0;right:0;top:0;height:52%;background:linear-gradient(#E7DCCB,#E2D5C1)}
+#s4 .shelfrow{position:absolute;left:6%;right:6%;height:120px;display:flex;align-items:flex-end;gap:5px;padding:0 14px;border-bottom:12px solid #8B5A3C;box-shadow:0 14px 16px -8px rgba(60,30,10,.35)}
+#s4 .r1{top:40px} #s4 .r2{top:200px}
+#s4 .shelfrow .lbl{position:absolute;left:0;top:-24px;font-size:11px;letter-spacing:.12em;opacity:.6}
+#s4 .spine{width:var(--w,38px);height:var(--h,100px);background:var(--c);color:#fff;border-radius:3px 3px 0 0;writing-mode:vertical-rl;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;padding:10px 0;cursor:pointer;transition:transform .2s;box-shadow:inset -4px 0 0 rgba(0,0,0,.15)}
+#s4 .spine:hover{transform:translateY(-10px)}
+#s4 .spine small{font-size:10px;opacity:.75}
+#s4 .spine.new{background:none;border:2px dashed #A88B6D;color:#8B6B4F}
+#s4 .bookend{width:10px;height:70px;background:#5C3B26;border-radius:2px}
+#s4 .desk{position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(#9C6B47,#7E5236)}
+#s4 .paper{position:absolute;left:50%;bottom:9%;width:min(460px,46%);height:44%;transform:translateX(-50%) rotate(.8deg);background:#FFFDF8;border-radius:3px;box-shadow:0 18px 30px rgba(40,20,5,.35);padding:22px 28px}
+#s4 .paper .q{font-family:var(--serif);font-size:13px;color:#9A8670}
+#s4 .paper input{font-family:var(--serif);font-size:22px;margin-top:6px;color:#3A2A1F}
+#s4 .paper .row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;color:#6B4A30}
+#s4 .librarian{position:absolute;right:5%;bottom:12%;width:220px;background:#FFF8EA;border-radius:12px;padding:14px;font-size:12.5px;line-height:1.6;box-shadow:0 10px 20px rgba(40,20,5,.25)}
+#s4 .librarian b{display:block;font-size:13px}
+#s4 .basket{position:absolute;left:5%;bottom:12%;width:180px;background:rgba(255,248,234,.92);border-radius:12px;padding:14px;font-size:12.5px;line-height:1.6}
+
+/* ---------- 5. 한 문장으로 ---------- */
+#s5{background:#FFFFFF;color:#1E2A44}
+#s5 .page{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,80%)}
+#s5 .time{font-size:12px;letter-spacing:.14em;color:#9AA2B4}
+#s5 h2{font-family:var(--serif);font-weight:400;font-size:clamp(26px,3.2vw,40px);line-height:1.45;margin:14px 0 26px}
+#s5 .line{border-bottom:1.5px solid #1E2A44;padding-bottom:8px;font-family:var(--serif);font-size:24px;display:flex;align-items:center}
+#s5 .line input::placeholder{color:#C4CAD6}
+#s5 .after{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;transition:opacity .3s}
+#s5 .after.dim{opacity:.35}
+#s5 .after .chip.main{background:#1E2A44;color:#fff;border-color:#1E2A44}
+#s5 .recent{margin-top:44px;font-size:13.5px;color:#5A6378;line-height:2}
+#s5 .recent b{font-weight:500;color:#1E2A44;cursor:pointer;border-bottom:1px dotted #9AA2B4}
+#s5 .side{position:absolute;right:36px;bottom:30px;font-size:12px;color:#9AA2B4;text-align:right;line-height:1.9}
+#s5 .side a{color:#5A6378;cursor:pointer;text-decoration:none;border-bottom:1px dotted}
+#s5 .twig{position:absolute;left:36px;top:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <h1>시작 화면 시안 5</h1>
+  <p class="lead">인트로의 '방' 다음에 나오는 화면이에요. 기능(이어서 · 빈 페이지 · 예시 · AI · 가져오기 · 내 맵)은 그대로 두고, 무엇을 어떻게 보여 주는지만 바꿨어요.</p>
+  <button data-k="1" aria-pressed="true"><b>1 · 밤의 책상</b><small>방 안의 책상. 공책이 빈 페이지, 책꽂이가 내 맵</small></button>
+  <button data-k="2" aria-pressed="false"><b>2 · 씨앗 심기 <span class="tag">추천</span></b><small>한 줄을 심으면 바로 가지가 자라요. 입력이 곧 시작</small></button>
+  <button data-k="3" aria-pressed="false"><b>3 · 생각의 별자리</b><small>내 맵들이 하늘의 별자리. 가지 수가 별의 수</small></button>
+  <button data-k="4" aria-pressed="false"><b>4 · 생각의 서재</b><small>책장에 꽂힌 맵, 책상 위 종이, 사서 AI</small></button>
+  <button data-k="5" aria-pressed="false"><b>5 · 한 문장으로 <span class="tag">추천</span></b><small>질문 하나와 밑줄 하나. 가장 조용한 시작</small></button>
+  <div class="opinion"><b>의견</b>지금 화면은 카드와 입력칸이 나란히 놓인 '설정 대시보드'라서, 방에서 나오자마자 앱 화면으로 바뀐 느낌이 들어요. 바꿀 방향은 세 가지예요.<br>① 인트로의 시간대 무드(밤·오전·오후)가 시작 화면까지 이어질 것<br>② 할 일은 '첫 생각 한 줄 적기' 하나로 모으고 나머지는 물러나 있을 것<br>③ 내 맵은 목록이 아니라 방 안의 물건(책, 별, 새싹)으로 보일 것<br><br>2번이나 5번을 기본으로 하고, 시간대에 따라 1(밤)·5(오전)·3(오후)처럼 무드만 바꿔 입히는 조합도 좋아요.</div>
+</nav>
+<main>
+<div class="stage">
+
+  <!-- 1 -->
+  <section class="scene on" id="s1">
+    <div class="lamp"></div>
+    <div class="hello">밤 10시 42분 · 오늘 하루를 정리하기 좋은 시간이에요</div>
+    <div class="shelf">
+      <div class="lbl">내 공책</div>
+      <div class="book latest" style="background:#2C7BD6">제주 여행<small>어제</small></div>
+      <div class="book" style="background:#16956C">카페 창업<small>3일 전</small></div>
+      <div class="book" style="background:#8A55D4">2027 목표<small>12.20</small></div>
+      <div class="book" style="background:#C77A0A">독서 노트<small>12.11</small></div>
+      <div class="book" style="background:#4B5563">회의 메모<small>12.02</small></div>
+    </div>
+    <div class="note">
+      <div class="q">새 공책 · 첫 줄에 생각의 중심을 적어 보세요</div>
+      <input class="free" placeholder="오늘 머릿속에 맴도는 것…" aria-label="중심 주제">
+      <div class="act">
+        <button class="chip">이대로 펼치기<span class="kbd">Enter</span></button>
+        <button class="chip">AI에게 가지 부탁하기 · 1 2 3단계</button>
+        <button class="chip">🎙 말로 적기</button>
+      </div>
+    </div>
+    <div class="cards">
+      <div class="lbl">펼쳐 볼 예시 카드</div>
+      <div class="icard" style="--c:#2C7BD6">✈️ 여행 계획</div>
+      <div class="icard" style="--c:#16956C">🚀 프로젝트 기획</div>
+      <div class="icard" style="--c:#8A55D4">📚 공부 정리</div>
+      <div class="icard" style="--c:#E2553F">💡 아이디어 모으기</div>
+      <div class="icard" style="--c:#C77A0A">🗓 회의록</div>
+    </div>
+    <div class="tray">📥 받은 편지함 · 다른 AI에서 만든 결과 놓기 (붙여넣기·끌어오기)</div>
+    <div class="pen">램프 아래 공책 한 권.<br>책꽂이의 공책을 빼면 이어서 쓰고, 카드를 집으면 예시가 펼쳐져요.</div>
+  </section>
+
+  <!-- 2 -->
+  <section class="scene" id="s2">
+    <svg class="grow" id="growSvg"></svg>
+    <div class="garden">
+      <div class="lbl">내 정원</div>
+      <div class="sprout"><svg width="26" height="30" viewBox="0 0 26 30"><path d="M13 30V12M13 18c-6 0-9-4-9-9 5 0 9 3 9 9zm0-4c5 0 9-3 9-9-6 0-9 4-9 9z" fill="#3E7D4F" stroke="#3E7D4F"/></svg>제주 여행 <small>24가지 · 어제</small></div>
+      <div class="sprout"><svg width="26" height="40" viewBox="0 0 26 40"><path d="M13 40V10M13 22c-7 0-10-5-10-10 6 0 10 4 10 10zm0-6c6 0 10-4 10-10-7 0-10 5-10 10zm0 14c-5 0-8-3-8-7 5 0 8 3 8 7z" fill="#5E9E6E" stroke="#5E9E6E"/></svg>카페 창업 <small>41가지</small></div>
+      <div class="sprout"><svg width="26" height="24" viewBox="0 0 26 24"><path d="M13 24V12M13 16c-5 0-7-3-7-7 4 0 7 2 7 7z" fill="#8A6A3B" stroke="#8A6A3B"/></svg>2027 목표 <small>9가지</small></div>
+    </div>
+    <div class="imp">↔ 다른 AI에서 옮겨 심기</div>
+    <div class="center">
+      <div class="q">어떤 생각을 심어 볼까요?</div>
+      <div class="seed"><span class="dot"></span><input class="free" id="seedIn" placeholder="예: 겨울방학에 해 보고 싶은 것" aria-label="씨앗 한 줄"></div>
+      <div class="how"><span><b>Enter</b> 이대로 심기</span><span><b>⌘ Enter</b> AI로 키우기<span class="lv"><i class="on">1</i><i>2</i><i>3</i></span></span><span>🎙 말로 심기</span></div>
+    </div>
+    <div class="packets">
+      <div class="pk blank"><em>＋</em>빈 땅</div>
+      <div class="pk"><em>✈️</em>여행 계획</div>
+      <div class="pk"><em>🚀</em>프로젝트 기획</div>
+      <div class="pk"><em>📚</em>공부 정리</div>
+      <div class="pk"><em>💡</em>아이디어</div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="scene" id="s3">
+    <canvas id="sky"></canvas>
+    <div class="tip" id="skyTip"></div>
+    <div class="hello">오후 3시, 생각들이 떠 있는 하늘<small>별자리를 누르면 이어서 열려요 · 흐린 별자리는 예시예요</small></div>
+    <div class="bar">
+      <input class="free" placeholder="새 별을 하나 띄워 보세요 — 중심이 될 생각" aria-label="새 맵 주제">
+      <div class="row"><button class="chip">띄우기<span class="kbd">Enter</span></button><button class="chip">AI로 별자리 잇기 · 1 2 3</button><button class="chip">🎙 말로</button><button class="chip">↔ 다른 하늘에서 가져오기</button></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="scene" id="s4">
+    <div class="wall"></div>
+    <div class="shelfrow r1">
+      <span class="lbl">내 서가 · 최근 순</span>
+      <div class="spine" style="--c:#2C7BD6;--h:104px">제주 여행<small>어제</small></div>
+      <div class="spine" style="--c:#16956C;--h:96px;--w:44px">카페 창업 준비<small>3일 전</small></div>
+      <div class="spine" style="--c:#8A55D4;--h:88px">2027 목표<small>12.20</small></div>
+      <div class="spine" style="--c:#C77A0A;--h:100px;--w:42px">독서 노트<small>12.11</small></div>
+      <div class="spine" style="--c:#4B5563;--h:80px">회의 메모<small>12.02</small></div>
+      <div class="spine new" style="--h:92px">새 책<small>＋</small></div>
+      <div class="bookend"></div>
+    </div>
+    <div class="shelfrow r2">
+      <span class="lbl">추천 서가 · 예시</span>
+      <div class="spine" style="--c:#B5763A;--h:94px">여행 계획</div>
+      <div class="spine" style="--c:#2F6A5B;--h:100px">프로젝트 기획</div>
+      <div class="spine" style="--c:#9C5B4A;--h:86px">공부 정리</div>
+      <div class="spine" style="--c:#4F7F8A;--h:96px">아이디어</div>
+      <div class="spine" style="--c:#7A8F2E;--h:90px">회의록</div>
+      <div class="bookend"></div>
+    </div>
+    <div class="desk"></div>
+    <div class="basket"><b>📥 우편함</b>Gemini·ChatGPT에서 받은 결과나 파일을 여기에 놓으면 책으로 엮어요.</div>
+    <div class="paper">
+      <div class="q">책상 위의 빈 종이</div>
+      <input class="free" placeholder="제목이 될 생각을 적어 보세요" aria-label="중심 주제">
+      <div class="row"><button class="chip">펼치기<span class="kbd">Enter</span></button><button class="chip">🎙 말로 적기</button></div>
+    </div>
+    <div class="librarian"><b>🧑‍🏫 사서에게 부탁하기</b>"카페 창업 준비"처럼 적으면 AI 사서가 목차를 잡아 줘요. 질문을 먼저 받을 수도 있어요.<div style="margin-top:8px"><button class="chip">1 심플</button> <button class="chip">2 보통</button> <button class="chip">3 깊게</button></div></div>
+  </section>
+
+  <!-- 5 -->
+  <section class="scene" id="s5">
+    <svg class="twig" width="120" height="40" viewBox="0 0 120 40"><path d="M2 30 C30 30, 50 26, 70 18 S 104 6, 118 4" stroke="#1E2A44" stroke-width="1.6" fill="none"/><path d="M48 25 q6 -10 16 -12" stroke="#E2553F" stroke-width="1.6" fill="none"/><circle cx="64" cy="13" r="2.6" fill="#E2553F"/><path d="M86 12 q4 8 14 10" stroke="#16956C" stroke-width="1.6" fill="none"/><circle cx="100" cy="22" r="2.6" fill="#16956C"/></svg>
+    <div class="page">
+      <div class="time" id="s5time">오전 · 종이 위의 첫 획</div>
+      <h2 id="s5q">오늘은 어떤 생각을<br>가지로 펼쳐 볼까요?</h2>
+      <div class="line"><input class="free" id="s5in" placeholder="한 문장이면 충분해요" aria-label="중심 주제"></div>
+      <div class="after dim" id="s5after">
+        <button class="chip main">가운데에 두고 시작<span class="kbd">Enter</span></button>
+        <button class="chip">AI가 펼치기 · 1 2 3</button>
+        <button class="chip">질문 먼저 받기</button>
+        <button class="chip">🎙 이어서 말하기</button>
+      </div>
+      <div class="recent">최근의 생각 — <b>제주 여행</b> 어제 · <b>카페 창업 준비</b> 3일 전 · <b>2027 목표</b> 12월 20일 · <span style="opacity:.7">모두 보기 →</span></div>
+    </div>
+    <div class="side">빈 종이로 · <a>예시 둘러보기</a><br><a>다른 AI에서 가져오기</a></div>
+  </section>
+</div>
+<div class="desc" id="desc"></div>
+</main>
+</div>
+<script>
+const D = {
+ 1:['밤의 책상 — 인트로의 방에 그대로 앉는 느낌','램프 불빛 아래 공책이 빈 페이지가 되고, 왼쪽 책꽂이가 내 맵(맨 위가 "이어서"), 오른쪽 카드 더미가 예시, 아래 받은 편지함이 가져오기예요.','방의 연속성이 가장 강하고 감성적이에요. 다만 물건이 많아 작은 화면에선 정리가 필요하고, 낮 시간엔 무드를 밝게 바꿔야 해요.'],
+ 2:['씨앗 심기 — 입력이 곧 시작','가운데 씨앗 한 줄만 크게. 적는 동안 뒤로 가지가 자라는 미리보기가 생기고, Enter면 그대로, ⌘Enter면 AI(1·2·3단계)로 키워요. 예시는 아래 씨앗 봉투, 내 맵은 왼쪽 새싹(가지 수만큼 자람).','앱의 핵심 경험(한 줄 → 가지)이 첫 화면에서 바로 보여요. 기능을 모두 담으면서도 가장 단순해서 기본안으로 추천해요.'],
+ 3:['생각의 별자리 — 내 맵이 하늘이 된다','저장된 맵이 별자리로 떠 있고, 별 수가 가지 수예요. 밝은 별자리를 누르면 이어서, 흐린 별자리는 예시. 아래 입력줄에서 새 별(새 맵)을 띄우고 AI·말하기·가져오기를 붙였어요.','맵이 쌓일수록 하늘이 풍성해져 "기록이 자란다"는 느낌이 커요. 맵이 아주 많아지면 최근 것 위주로 보여 주는 규칙이 필요해요.'],
+ 4:['생각의 서재 — 정리하는 사람의 방','윗칸 책장이 내 맵(책등 두께 = 가지 수), 아랫칸이 예시 서가. 책상 위 빈 종이가 빈 페이지, AI는 "사서에게 부탁하기", 우편함이 가져오기.','맵이 많은 사람에게 찾기 좋고, 은유가 가장 직관적이에요. 따뜻한 색 한 가지 무드라 시간대 변화는 조명 정도로만 줄 수 있어요.'],
+ 5:['한 문장으로 — 가장 조용한 시작','시간대 문구와 큰 질문 하나, 밑줄 한 줄. 적기 시작하면 아래 선택지(그대로 · AI · 질문 먼저 · 말하기)가 또렷해져요. 최근 맵은 문장처럼, 예시·가져오기는 구석에 작게.','인트로 B(종이)와 자연스럽게 이어지고 집중이 잘 돼요. 예시를 자주 쓰는 첫 사용자에겐 덜 친절할 수 있어 첫 방문만 예시를 앞에 두는 방법을 함께 추천해요.']
+};
+function show(k){
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k == k));
+  document.querySelectorAll('.scene').forEach(s => s.classList.toggle('on', s.id == 's' + k));
+  const d = D[k]; document.getElementById('desc').innerHTML = `<div><h4>${d[0]}</h4></div><div><h4>기능 배치</h4>${d[1]}</div><div><h4>장점 · 주의</h4>${d[2]}</div>`;
+  if (k == 3) sky(); if (k == 2) grow();
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.k));
+
+/* 2: branches grow behind the seed as you type */
+const seedIn = document.getElementById('seedIn');
+function grow(){
+  const svg = document.getElementById('growSvg'), r = svg.getBoundingClientRect(), cx = r.width/2, cy = r.height*.44;
+  const n = Math.min(8, Math.ceil(seedIn.value.trim().length / 3));
+  const col = ['#3E7D4F','#B5763A','#2F6A5B','#E2553F','#8A55D4','#2C7BD6','#C77A0A','#5E9E6E'];
+  let h = '';
+  for (let i = 0; i < n; i++){
+    const a = (i / 8) * Math.PI * 2 + .3, L = 360 + (i % 3) * 40, x = cx + Math.cos(a) * L, y = cy + Math.sin(a) * L * .55;
+    const sx = cx + Math.cos(a) * 300, sy = cy + Math.sin(a) * 40, mx = cx + Math.cos(a) * L * .75, my = cy + Math.sin(a) * L * .25;
+    h += `<path d="M${sx} ${sy} Q${mx} ${my} ${x} ${y}" stroke="${col[i]}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55" style="stroke-dasharray:600;stroke-dashoffset:600;animation:dr .9s ease forwards"/><circle cx="${x}" cy="${y}" r="5" fill="${col[i]}" opacity=".6"/><rect x="${x + (Math.cos(a) > 0 ? 10 : -70)}" y="${y - 9}" width="60" height="18" rx="9" fill="${col[i]}" opacity=".12"/>`;
+  }
+  svg.innerHTML = '<style>@keyframes dr{to{stroke-dashoffset:0}}</style>' + h;
+}
+let lastN = 0; seedIn.oninput = () => { const n = Math.min(8, Math.ceil(seedIn.value.trim().length / 3)); if (n !== lastN){ lastN = n; grow(); } };
+
+/* 3: constellations */
+let skyOn = false;
+function sky(){
+  const cv = document.getElementById('sky'), st = document.getElementById('s3'), tip = document.getElementById('skyTip');
+  const w = cv.width = st.clientWidth, h = cv.height = st.clientHeight, c = cv.getContext('2d');
+  const maps = [['제주 여행',24,'어제',.28,.36,1],['카페 창업 준비',41,'3일 전',.62,.3,.85],['2027 목표',18,'12월 20일',.45,.56,.7],['독서 노트',33,'12월 11일',.8,.52,.6],['예시 · 여행 계획',12,'',.14,.62,.25],['예시 · 프로젝트 기획',14,'',.9,.2,.25]];
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const dust = Array.from({length: 260}, () => [rnd()*w, rnd()*h, rnd()*1.2+.2, rnd()]);
+  const cons = maps.map(m => { const pts = []; const n = Math.max(5, Math.round(m[1] / 3)); let x = m[3]*w, y = m[4]*h; for (let i = 0; i < n; i++){ pts.push([x + (rnd()-.5)*150, y + (rnd()-.5)*110]); } pts.sort((a,b) => a[0]-b[0]); return {m, pts}; });
+  let hover = -1;
+  cv.onmousemove = e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; hover = cons.findIndex(k => Math.hypot(k.m[3]*w - x, k.m[4]*h - y) < 90); cv.style.cursor = hover >= 0 ? 'pointer' : 'default'; if (hover >= 0){ const m = cons[hover].m; tip.style.display = 'block'; tip.style.left = m[3]*w + 'px'; tip.style.top = m[4]*h - 60 + 'px'; tip.textContent = m[2] ? `${m[0]} · ${m[1]}가지 · ${m[2]} — 눌러서 이어서` : `${m[0]} — 눌러서 펼쳐 보기`; } else tip.style.display = 'none'; };
+  if (skyOn) return; skyOn = true;
+  (function loop(t){
+    c.clearRect(0,0,w,h);
+    dust.forEach(d => { c.globalAlpha = .25 + .35*Math.sin(t/900 + d[3]*9); c.fillStyle = '#fff'; c.fillRect(d[0], d[1], d[2], d[2]); });
+    cons.forEach((k, i) => {
+      const a = k.m[5] * (hover === i ? 1.3 : 1);
+      c.globalAlpha = .35 * a; c.strokeStyle = '#C9D4FF'; c.lineWidth = 1; c.setLineDash(k.m[2] ? [] : [3,5]);
+      c.beginPath(); k.pts.forEach((p, j) => j ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); c.setLineDash([]);
+      k.pts.forEach((p, j) => { c.globalAlpha = Math.min(1, a * (.7 + .3*Math.sin(t/600 + j))); c.fillStyle = j === 0 ? '#FFD98A' : '#F2F3F5'; c.beginPath(); c.arc(p[0], p[1], j === 0 ? 3.4 : 1.9, 0, 7); c.fill(); });
+      c.globalAlpha = .9 * a; c.fillStyle = '#E9ECF2'; c.font = '500 13px "Noto Sans KR"'; c.fillText(k.m[0], k.pts[0][0] + 8, k.pts[0][1] - 10);
+    });
+    c.globalAlpha = 1;
+    if (document.getElementById('s3').classList.contains('on')) requestAnimationFrame(loop); else skyOn = false;
+  })(0);
+}
+window.addEventListener('resize', () => { skyOn = false; if (document.getElementById('s3').classList.contains('on')) sky(); grow(); });
+
+/* 5: time line + choices light up as you type */
+const H = new Date().getHours();
+const T = H >= 19 || H < 5 ? ['밤 · 밤의 정원', '오늘 하루, 마음에 남은 것을<br>가지로 정리해 볼까요?'] : H < 12 ? ['오전 · 종이 위의 첫 획', '오늘은 어떤 생각을<br>가지로 펼쳐 볼까요?'] : ['오후 · 생각의 별자리', '흩어진 생각들 사이에<br>어떤 연결이 있을까요?'];
+document.getElementById('s5time').textContent = T[0]; document.getElementById('s5q').innerHTML = T[1];
+document.getElementById('s5in').oninput = e => document.getElementById('s5after').classList.toggle('dim', !e.target.value.trim());
+show(1);
+</script>
+</body>
+</html>

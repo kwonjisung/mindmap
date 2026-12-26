@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생각가지 · 별자리 시작 화면 초안</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ui:"Noto Sans KR",system-ui,sans-serif;--serif:"Gowun Batang",serif;--ink:#E9ECF2;--dim:rgba(233,236,242,.62);--line:rgba(233,236,242,.18)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0B0F1A;color:var(--ink);font-family:var(--ui)}
+canvas#sky{position:fixed;inset:0;display:block;touch-action:none}
+.glass{background:rgba(14,18,28,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;left:24px;top:20px;right:24px;display:flex;align-items:flex-start;gap:16px;pointer-events:none}
+.top>*{pointer-events:auto}
+.hello{font-family:var(--serif);font-size:17px;line-height:1.5}
+.hello small{display:block;font-family:var(--ui);font-size:12px;color:var(--dim);margin-top:2px}
+.crumb{margin-top:8px;font-size:12.5px;color:var(--dim);display:flex;gap:6px;align-items:center}
+.crumb a{color:var(--ink);cursor:pointer;border-bottom:1px dotted var(--dim)}
+.crumb b{font-weight:500;color:var(--ink)}
+.tools{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.seg{display:inline-flex;padding:3px;gap:2px}
+.seg button{background:none;border:0;border-radius:10px;padding:6px 11px;font-size:12px;color:var(--dim)}
+.seg button[aria-pressed=true]{background:rgba(233,236,242,.14);color:var(--ink)}
+.seg .lb{font-size:11px;color:var(--dim);padding:6px 4px 6px 8px}
+.pill{background:none;border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:12px}
+.pill:hover{border-color:var(--dim)}
+.bar{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);width:min(680px,calc(100% - 48px));padding:14px 18px 12px}
+.bar input{width:100%;background:none;border:0;outline:none;color:var(--ink);font-family:var(--serif);font-size:19px}
+.bar input::placeholder{color:rgba(233,236,242,.4)}
+.bar .hint{font-size:12px;color:var(--dim);min-height:18px;margin-top:6px}
+.bar .hint b{color:#FFD98A;font-weight:500}
+.bar .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.kbd{font-size:10.5px;border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-left:5px;color:var(--dim)}
+.lv{display:inline-flex;gap:3px;margin-left:6px}
+.lv i{font-style:normal;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);display:inline-grid;place-items:center;font-size:10px}
+.lv i.on{background:#E9ECF2;color:#101318}
+.panel{position:fixed;right:24px;top:96px;width:300px;padding:18px;transform:translateX(340px);transition:transform .45s cubic-bezier(.2,.7,.2,1);max-height:calc(100% - 260px);overflow:auto}
+.panel.on{transform:none}
+.panel .gal{font-size:11.5px;letter-spacing:.06em;color:var(--dim)}
+.panel h3{font-family:var(--serif);font-weight:700;font-size:22px;margin:6px 0 4px}
+.panel .meta{font-size:12px;color:var(--dim)}
+.panel ul{list-style:none;padding:0;margin:14px 0;font-size:13px;line-height:1.9}
+.panel li span{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.panel li small{color:var(--dim);margin-left:6px}
+.panel .acts{display:flex;flex-direction:column;gap:8px}
+.panel .open{background:#E9ECF2;color:#101318;border:0;border-radius:10px;padding:10px;font-weight:700;font-size:13.5px}
+.panel .sub{font-size:11.5px;color:var(--dim);margin:10px 0 4px}
+.panel select{width:100%;background:rgba(233,236,242,.08);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px;font:inherit;font-size:12.5px}
+.panel select option{background:#141926}
+.shapes{display:flex;gap:6px;flex-wrap:wrap}
+.shapes button{background:rgba(233,236,242,.06);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px}
+.shapes button[aria-pressed=true]{border-color:#FFD98A;color:#FFD98A}
+.galpanel{position:fixed;right:24px;top:96px;width:300px;padding:18px;transform:translateX(340px);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.galpanel.on{transform:none}
+.galpanel h3{font-family:var(--serif);font-size:20px;margin:4px 0 6px}
+.galpanel p{font-size:12.5px;color:var(--dim);line-height:1.7;margin:0 0 10px}
+.galpanel .list{font-size:13px;line-height:2}
+.galpanel .list a{cursor:pointer}
+.galpanel .list a:hover{color:#FFD98A}
+.notesBtn{position:fixed;left:24px;bottom:28px}
+.notes{position:fixed;left:24px;top:96px;bottom:84px;width:400px;padding:20px 22px;overflow:auto;transform:translateX(-440px);transition:transform .45s cubic-bezier(.2,.7,.2,1);font-size:13px;line-height:1.75;color:#D6DAE3}
+.notes.on{transform:none}
+.notes h2{font-family:var(--serif);font-size:20px;margin:0 0 4px;color:var(--ink)}
+.notes h4{margin:18px 0 4px;font-size:13.5px;color:#FFD98A}
+.notes ul{margin:0;padding-left:18px}
+.notes li{margin:2px 0}
+.notes .q{background:rgba(255,217,138,.08);border:1px solid rgba(255,217,138,.25);border-radius:10px;padding:10px 12px;margin-top:6px}
+.toast{position:fixed;left:50%;top:22px;transform:translate(-50%,-80px);transition:transform .35s;padding:10px 16px;font-size:13px;z-index:9}
+.toast.on{transform:translate(-50%,0)}
+.keys{position:fixed;right:24px;bottom:34px;font-size:11.5px;color:var(--dim);text-align:right;line-height:1.8}
+@media (max-width:900px){.keys{display:none}.panel,.galpanel{top:auto;bottom:190px;right:12px;left:12px;width:auto}.notes{width:calc(100% - 48px)}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<div class="top">
+  <div>
+    <div class="hello" id="hello">밤 10시 53분, 생각들이 떠 있는 하늘<small id="helloSub">은하를 누르면 가까이, 별자리를 누르면 그 맵을 미리 봐요</small></div>
+    <div class="crumb" id="crumb"></div>
+  </div>
+  <div class="tools">
+    <div class="seg glass" id="modeSeg"><span class="lb">별자리 모양</span><button data-v="shape" aria-pressed="true">주제 그림</button><button data-v="tree" aria-pressed="false">가지 구조</button></div>
+    <div class="seg glass" id="timeSeg"><span class="lb">시간대</span><button data-v="night" aria-pressed="true">밤</button><button data-v="dawn" aria-pressed="false">오전</button><button data-v="day" aria-pressed="false">오후</button></div>
+  </div>
+</div>
+
+<aside class="panel glass" id="panel" aria-live="polite">
+  <div class="gal" id="pGal"></div>
+  <h3 id="pTitle"></h3>
+  <div class="meta" id="pMeta"></div>
+  <ul id="pList"></ul>
+  <div class="acts">
+    <button class="open" id="pOpen">이어서 열기 <span class="kbd" style="color:#555;border-color:#aaa">Enter</span></button>
+    <div class="sub">별자리 모양 · AI가 주제에서 고른 그림</div>
+    <div class="shapes" id="pShapes"></div>
+    <div class="sub">어느 은하에 둘까요</div>
+    <select id="pGalSel"></select>
+  </div>
+</aside>
+
+<aside class="galpanel glass" id="galpanel">
+  <div class="gal" style="font-size:11.5px;color:var(--dim)">은하</div>
+  <h3 id="gTitle"></h3>
+  <p id="gDesc"></p>
+  <div class="list" id="gList"></div>
+</aside>
+
+<div class="bar glass">
+  <input id="q" placeholder="새 별을 띄우거나, 하늘에서 생각을 찾아보세요" aria-label="새 맵 주제 또는 찾기" autocomplete="off">
+  <div class="hint" id="hint">적으면 관련된 별이 빛나요 · Enter로 어울리는 은하에 새 별을 띄워요</div>
+  <div class="row">
+    <button class="pill" id="bNew">새 별 띄우기<span class="kbd">Enter</span></button>
+    <button class="pill">AI로 별자리 잇기<span class="lv"><i class="on">1</i><i>2</i><i>3</i></span></button>
+    <button class="pill">🎙 말로 띄우기</button>
+    <button class="pill" id="bMeteor">☄ 다른 AI에서 가져오기</button>
+    <button class="pill" id="bBlank">빈 하늘에 바로 그리기</button>
+  </div>
+</div>
+
+<button class="pill glass notesBtn" id="notesBtn">📐 설계 노트</button>
+<section class="notes glass" id="notes">
+  <h2>별자리 시작 화면 · 설계 노트</h2>
+  <div style="color:var(--dim);font-size:12px">지금 보이는 하늘은 예시 데이터로 만든 초안이에요. 실제 앱에서는 저장된 맵으로 그려요.</div>
+
+  <h4>1. 하늘의 세 단계 (확대할수록 자세히)</h4>
+  <ul>
+    <li><b>전체 하늘</b>: 은하(묶음) 이름과 별자리 수만 보여요. 가장 최근 맵에는 금빛 별이 떠요.</li>
+    <li><b>은하</b>: 누르면 그 은하로 날아가 확대돼요. 별자리 이름, 날짜, 가지 수가 보이고 오른쪽에 목록이 떠요.</li>
+    <li><b>별자리</b>: 누르면 한 번 더 확대돼요. 1단계 가지 이름이 별 옆에 나타나고, 오른쪽에서 '이어서 열기'를 누르면 맵이 열려요.</li>
+    <li>Esc나 빈 하늘을 누르면 한 단계씩 물러나요. 휠·두 손가락으로 자유롭게 확대하고 끌어서 둘러볼 수 있어요.</li>
+  </ul>
+
+  <h4>2. 은하로 묶는 방법</h4>
+  <ul>
+    <li><b>자동 분류</b>: 맵 제목과 1단계 가지 낱말을 보고 어울리는 은하에 넣어요. AI가 있으면 AI가 고르고, 없으면 낱말 규칙(여행·숙소·휴가 → 여행 은하)으로 골라요.</li>
+    <li><b>은하 제안</b>: 어디에도 안 맞는 별이 3개 이상 비슷해지면 "새 은하로 묶을까요?" 하고 이름까지 제안해요.</li>
+    <li><b>직접 정리</b>: 별자리를 다른 은하로 끌어다 놓거나, 오른쪽 패널에서 은하를 바꿔요. 은하 이름과 색은 바꿀 수 있어요.</li>
+    <li>은하끼리 가까울수록 관련이 깊어요(예: 여행 ↔ 생활). 은하 사이에 희미한 다리를 그려 연결을 보여 줘요.</li>
+  </ul>
+
+  <h4>3. 내용으로 만드는 별자리 모양</h4>
+  <ul>
+    <li><b>주제 그림</b>: AI가 맵 주제에서 그림 하나를 골라요(제주 여행 → 비행기, 카페 창업 → 커피잔, 독서 노트 → 책). 그 윤곽선 위에 가지 수만큼 별을 놓고 이어요. 고른 그림은 오른쪽에서 바꿀 수 있어요.</li>
+    <li><b>가지 구조</b>: 실제 마인드맵 모양을 작게 줄여서 별로 찍어요. 중심 별에서 1단계, 2단계 순으로 선이 뻗어요.</li>
+    <li>밝기는 단계(중심이 가장 밝음), 색은 1단계 가지 색, 별자리 크기는 가지 수를 따라요. 반짝임은 최근에 고친 맵일수록 강해요.</li>
+    <li>맵을 고치면 별자리도 그 자리에서 다시 그려져요. 가지가 늘면 별이 늘어나요.</li>
+  </ul>
+
+  <h4>4. 아래 입력줄 하나로 시작하기</h4>
+  <ul>
+    <li>적는 동안 제목과 가지 내용이 맞는 별이 빛나요. 찾기와 새로 만들기를 한 칸에서 해요.</li>
+    <li>Enter를 누르면 어울리는 은하를 골라 새 별이 그 자리로 날아가요. 열면 그 한 줄이 중심 주제인 맵이 돼요.</li>
+    <li>AI로 별자리 잇기(1·2·3단계), 말로 띄우기, 다른 AI에서 가져오기(유성이 떨어지는 효과)는 버튼으로 바로 써요.</li>
+    <li>예시 맵은 하늘 한쪽의 흐린 점선 '예시 성운'에 있어요. 처음 쓰는 사람에게는 이 성운을 조금 더 밝게 보여 줘요.</li>
+  </ul>
+
+  <h4>5. 인트로와 이어지는 시간대</h4>
+  <ul>
+    <li>밤: 깊은 남색 하늘과 또렷한 별 · 오전: 새벽빛이 아래에서 번지고 별이 옅어요 · 오후: 맑은 회청색 우주.</li>
+    <li>인트로의 들어가기 전환(밤의 정원 · 종이 · 워프)이 끝나는 자리에서 이 하늘이 바로 이어져요.</li>
+  </ul>
+
+  <h4>6. 맵이 많아질 때</h4>
+  <ul>
+    <li>전체 하늘에서는 은하 이름만, 별자리 이름은 최근 30개까지만 보여 줘요. 오래된 별자리는 희미해져요.</li>
+    <li>은하 하나에 별자리가 12개를 넘으면 안쪽 고리, 바깥 고리로 나눠 놓아요.</li>
+    <li>별 위치는 맵을 저장할 때 계산해서 같이 저장해요. 첫 화면은 바로 그려져요.</li>
+  </ul>
+
+  <h4>7. 키보드</h4>
+  <ul>
+    <li>← → 은하나 별자리 옮겨 다니기 · Enter 확대 / 이어서 열기 · Esc 물러나기 · + − 확대·축소 · / 입력줄로 가기</li>
+  </ul>
+
+  <h4>8. 맵에 더 저장할 것</h4>
+  <ul>
+    <li>map.galaxy(은하), map.shape(별자리 그림), map.stars(별 좌표 캐시), galaxies[]{이름, 색, 위치}</li>
+  </ul>
+
+  <h4>정해야 할 것</h4>
+  <div class="q">① 은하 분류를 AI로 할지, 낱말 규칙만으로 할지(AI가 없는 GitHub 버전은 규칙만)<br>② 시작 화면의 기본 모양을 '주제 그림'과 '가지 구조' 중 무엇으로 할지<br>③ 지금의 시작 메뉴(빈 페이지·예시 카드 등)를 완전히 없앨지, 하늘 아래에 작게 남겨 둘지</div>
+</section>
+
+<div class="toast glass" id="toast"></div>
+<div class="keys">← → 옮겨 다니기 · Enter 확대/열기 · Esc 물러나기<br>휠 확대 · 끌어서 둘러보기</div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const cv = $('sky'), c = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+
+/* ---------- data (sample) ---------- */
+const GALAXIES = [
+  {id:'travel', name:'여행 은하', color:'#7FB7FF', x:-640, y:-250, desc:'떠나고 싶은 곳, 다녀온 곳의 계획과 기록', kw:/여행|휴가|숙소|비행|제주|부산|캠핑|호텔/},
+  {id:'work', name:'일 · 프로젝트 은하', color:'#FFB86B', x:560, y:-300, desc:'기획, 창업, 목표처럼 만들어 가는 일들', kw:/창업|카페|가게|프로젝트|회사|업무|기획|목표|마케팅|앱|회의/},
+  {id:'study', name:'공부 · 독서 은하', color:'#B79CFF', x:-520, y:400, desc:'읽은 책과 배우는 것들의 정리', kw:/공부|독서|책|영어|일본어|시험|강의/},
+  {id:'life', name:'생활 은하', color:'#7FE0C0', x:600, y:380, desc:'집, 가족, 몸과 하루의 일들', kw:/이사|집|아이|운동|가족|육아|건강|방학/}
+];
+const T = (t, ...c) => ({t, c});
+let MAPS = [
+  {title:'제주 여행', g:'travel', days:1, shape:'plane', tree:T('제주 여행', T('준비물',T('수영복'),T('상비약'),T('충전기')), T('숙소',T('펜션')), T('맛집',T('흑돼지'),T('고기국수')), T('일정',T('1일차'),T('2일차')), T('렌터카'))},
+  {title:'부산 가족여행', g:'travel', days:6, shape:'mountain', tree:T('부산 가족여행', T('송도 숙소'), T('아이랑 갈 곳',T('아쿠아리움'),T('케이블카')), T('먹거리',T('돼지국밥')), T('이동'))},
+  {title:'캠핑 준비', g:'travel', days:40, shape:'tent', tree:T('캠핑 준비', T('장비',T('텐트'),T('의자')), T('음식'), T('장소'))},
+  {title:'카페 창업 준비', g:'work', days:3, shape:'cup', tree:T('카페 창업 준비', T('입지',T('유동인구'),T('임대료')), T('메뉴',T('커피'),T('디저트')), T('예산',T('보증금'),T('인테리어비')), T('인테리어'), T('마케팅',T('SNS')), T('인허가'))},
+  {title:'생각가지 개선', g:'work', days:0, shape:'rocket', tree:T('생각가지 개선', T('음성',T('말하기'),T('꾸미기')), T('시작 화면',T('별자리')), T('내보내기'), T('단축키'))},
+  {title:'2027 목표', g:'work', days:5, shape:'target', tree:T('2027 목표', T('건강'), T('일'), T('공부'), T('가족'), T('돈'))},
+  {title:'독서 노트', g:'study', days:14, shape:'book', tree:T('독서 노트', T('사피엔스',T('인지혁명')), T('아주 작은 습관',T('1%')), T('원씽'), T('데미안'))},
+  {title:'영어 공부', g:'study', days:9, shape:'leaf', tree:T('영어 공부', T('뉴스 읽기'), T('단어',T('하루 10개')), T('말하기'))},
+  {title:'일본어 명대사', g:'study', days:20, shape:'heart', tree:T('일본어 명대사', T('프리렌'), T('지브리',T('토토로')), T('문법'))},
+  {title:'이사 준비', g:'life', days:11, shape:'house', tree:T('이사 준비', T('짐 정리',T('버릴 것')), T('업체 비교'), T('주소 변경'), T('인터넷'))},
+  {title:'겨울방학 아이와', g:'life', days:2, shape:'star', tree:T('겨울방학 아이와', T('레고',T('성 만들기')), T('인라인'), T('축구'), T('그림책'))},
+  {title:'운동 루틴', g:'life', days:25, shape:'leaf', tree:T('운동 루틴', T('무릎 운동'), T('걷기'), T('스트레칭'))},
+  {title:'회의 메모', g:null, days:8, shape:'tree', tree:T('회의 메모', T('결정'), T('할 일',T('견적')), T('다음 회의'))}
+];
+const SAMPLES = ['여행 계획', '프로젝트 기획', '공부 정리', '아이디어 모으기', '회의록'];
+const PAL = ['#FF8A7A','#7FB7FF','#6FE0B0','#C7A6FF','#FFD27A','#FF9CC8','#6FD6E6','#B8E07A'];
+
+/* ---------- shapes: outlines in -1..1 ---------- */
+const circ = (n, r = 1) => Array.from({length: n}, (_, i) => [Math.cos(i / n * Math.PI * 2 - Math.PI/2) * r, Math.sin(i / n * Math.PI * 2 - Math.PI/2) * r]);
+const SHAPES = {
+  plane: {name:'비행기', pts:[[0,-1],[.12,-.35],[1,.08],[1,.25],[.12,.08],[.1,.6],[.34,.8],[.34,.92],[0,.82],[-.34,.92],[-.34,.8],[-.1,.6],[-.12,.08],[-1,.25],[-1,.08],[-.12,-.35]]},
+  cup: {name:'커피잔', pts:[[-.7,-.5],[.5,-.5],[.5,-.3],[.88,-.25],[.88,.15],[.48,.2],[.4,.55],[.25,.7],[-.45,.7],[-.6,.55]]},
+  book: {name:'책', pts:[[-1,-.6],[-.1,-.45],[0,-.32],[.1,-.45],[1,-.6],[1,.6],[.1,.75],[0,.86],[-.1,.75],[-1,.6]]},
+  rocket: {name:'로켓', pts:[[0,-1],[.3,-.55],[.32,.3],[.62,.62],[.62,.88],[.25,.66],[0,.8],[-.25,.66],[-.62,.88],[-.62,.62],[-.32,.3],[-.3,-.55]]},
+  heart: {name:'하트', pts:Array.from({length: 18}, (_, i) => { const t = i / 18 * Math.PI * 2; return [16*Math.sin(t)**3/17, -(13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t))/17]; })},
+  house: {name:'집', pts:[[0,-1],[1,-.1],[.7,-.1],[.7,.9],[-.7,.9],[-.7,-.1],[-1,-.1]]},
+  mountain: {name:'바다와 산', pts:[[-1,.6],[-.45,-.3],[-.2,.05],[.15,-.8],[.55,-.05],[.75,-.25],[1,.6],[.5,.45],[0,.62],[-.5,.45]]},
+  leaf: {name:'잎사귀', pts:[[0,-1],[.55,-.5],[.62,.2],[.3,.7],[0,1],[-.3,.7],[-.62,.2],[-.55,-.5]]},
+  target: {name:'과녁', pts:circ(14)},
+  star: {name:'별', pts:Array.from({length: 10}, (_, i) => { const a = i / 10 * Math.PI * 2 - Math.PI/2, r = i % 2 ? .45 : 1; return [Math.cos(a)*r, Math.sin(a)*r]; })},
+  tent: {name:'텐트', pts:[[0,-1],[.9,.7],[.3,.7],[0,.1],[-.3,.7],[-.9,.7]]}
+};
+const SHAPE_GUESS = [[/여행|비행|휴가|제주/,'plane'],[/카페|커피/,'cup'],[/책|독서|공부|노트/,'book'],[/프로젝트|앱|개선|출시|창업/,'rocket'],[/목표|계획/,'target'],[/집|이사/,'house'],[/바다|부산|산/,'mountain'],[/캠핑/,'tent'],[/아이|가족|사랑|명대사/,'heart'],[/운동|건강|영어/,'leaf']];
+const guessShape = t => (SHAPE_GUESS.find(([r]) => r.test(t)) || [0,'star'])[1];
+
+/* ---------- build constellation geometry ---------- */
+function flat(tree){ const out = []; (function walk(n, d, l1, parent){ const me = {t:n.t, d, l1, parent}; out.push(me); n.c.forEach((k, i) => walk(k, d + 1, d === 0 ? i : l1, me)); })(tree, 0, -1, null); return out; }
+function sampleOutline(pts, n){
+  const seg = pts.map((p, i) => { const q = pts[(i + 1) % pts.length]; return Math.hypot(q[0]-p[0], q[1]-p[1]); });
+  const L = seg.reduce((a, b) => a + b, 0), out = [];
+  for (let k = 0; k < n; k++){
+    let d = k / n * L, i = 0; while (d > seg[i]){ d -= seg[i]; i++; }
+    const p = pts[i], q = pts[(i + 1) % pts.length], f = d / seg[i];
+    out.push([p[0] + (q[0]-p[0]) * f, p[1] + (q[1]-p[1]) * f]);
+  }
+  return out;
+}
+function buildStars(m){
+  const nodes = flat(m.tree), n = nodes.length;
+  m.size = 46 + n * 2.6;
+  if (m.shape === 'tree' || mode === 'tree'){
+    const l1 = nodes.filter(x => x.d === 1);
+    nodes[0].p = [0, 0];
+    l1.forEach((x, i) => { const a = i / l1.length * Math.PI * 2 - Math.PI/2 + .2; x.a = a; x.p = [Math.cos(a) * .55, Math.sin(a) * .55]; });
+    nodes.filter(x => x.d >= 2).forEach(x => { const sib = nodes.filter(y => y.parent === x.parent), j = sib.indexOf(x), a = x.parent.a + (j - (sib.length - 1)/2) * .45; x.a = a; x.p = [x.parent.p[0] + Math.cos(a) * .42, x.parent.p[1] + Math.sin(a) * .42]; });
+    m.edges = nodes.filter(x => x.parent).map(x => [x.parent.p, x.p]);
+  } else {
+    const pos = sampleOutline(SHAPES[m.shape].pts, n);
+    // root sits at the outline's first point; first-level branches take the next brightest points
+    const order = [...nodes].sort((a, b) => a.d - b.d);
+    const spread = pos.map((_, i) => i);
+    const picks = []; const step = n / Math.max(1, order.length); order.forEach((x, k) => { picks.push(spread[Math.floor(k * step) % n]); });
+    const used = new Set(); order.forEach((x, k) => { let j = picks[k]; while (used.has(j)) j = (j + 1) % n; used.add(j); x.p = pos[j]; x.k = j; });
+    m.edges = pos.map((p, i) => [p, pos[(i + 1) % n]]);
+  }
+  m.stars = nodes;
+}
+let mode = 'shape';
+function placeAll(){
+  const byG = {};
+  MAPS.forEach(m => { const g = m.g || 'none'; (byG[g] = byG[g] || []).push(m); });
+  for (const g in byG){
+    const G = GALAXIES.find(x => x.id === g), cx = G ? G.x : 0, cy = G ? G.y : 40;
+    byG[g].sort((a, b) => a.days - b.days).forEach((m, i, arr) => {
+      if (!G){ m.x = cx + i * 160; m.y = cy; return; }
+      const ring = i < 6 ? 0 : 1, k = ring ? i - 6 : i, cnt = ring ? arr.length - 6 : Math.min(6, arr.length);
+      const a = k / cnt * Math.PI * 2 + (g.length * .7) + ring * .5, r = (arr.length === 1 ? 0 : 190) + ring * 150;
+      m.x = cx + Math.cos(a) * r; m.y = cy + Math.sin(a) * r * .72;
+    });
+  }
+  MAPS.forEach(buildStars);
+}
+placeAll();
+
+/* ---------- background ---------- */
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const DUST = Array.from({length: 900}, () => ({x: (rnd() - .5) * 4200, y: (rnd() - .5) * 2800, r: rnd() * 1.3 + .2, p: rnd() * 9, z: .3 + rnd() * .5}));
+const GAL_DUST = GALAXIES.map(G => Array.from({length: 260}, () => { const arm = Math.floor(rnd() * 2), t = rnd() * 3.4, a = t + arm * Math.PI + (rnd() - .5) * .7, r = 40 + t * 95 + (rnd() - .5) * 40; return {x: G.x + Math.cos(a) * r, y: G.y + Math.sin(a) * r * .62, r: rnd() * 1.4 + .3, p: rnd() * 9}; }));
+const TIMES = {
+  night: {top:'#070A14', bot:'#141B30', glow:null, star:1, greet:'밤', label:'밤의 하늘'},
+  dawn: {top:'#121A38', bot:'#4A3A5E', glow:'rgba(255,170,140,.28)', star:.65, greet:'오전', label:'새벽빛이 번지는 하늘'},
+  day: {top:'#0F141D', bot:'#22304A', glow:'rgba(140,190,255,.12)', star:.85, greet:'오후', label:'맑은 우주'}
+};
+let time = (() => { const h = new Date().getHours(); return h >= 19 || h < 5 ? 'night' : h < 12 ? 'dawn' : 'day'; })();
+
+/* ---------- camera ---------- */
+const cam = {x: 0, y: 40, z: .5}; let fly = null;
+const homeZ = () => Math.min(W / 2000, (H - 190) / 1600);
+const BAR = 80; // keep things centred above the bottom bar
+function flyTo(x, y, z, ms = 900){ fly = {from: {...cam}, to: {x, y, z}, t0: performance.now(), ms}; }
+const w2s = (x, y) => [(x - cam.x) * cam.z + W/2, (y - cam.y) * cam.z + H/2];
+const s2w = (x, y) => [(x - W/2) / cam.z + cam.x, (y - H/2) / cam.z + cam.y];
+const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+
+/* ---------- state ---------- */
+let level = 'sky', curG = null, curM = null, hoverG = null, hoverM = null, query = '', births = [], meteors = [];
+const matches = m => query && (m.title.includes(query) || m.stars.some(s => s.t.includes(query)));
+const recent = () => MAPS.reduce((a, b) => a.days <= b.days ? a : b);
+
+function resize(){
+  DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  if (level === 'sky'){ cam.z = homeZ(); }
+}
+addEventListener('resize', resize); resize();
+
+/* ---------- draw ---------- */
+function hexA(hex, a){ const v = parseInt(hex.slice(1), 16); return `rgba(${v>>16},${(v>>8)&255},${v&255},${a})`; }
+function draw(now){
+  if (fly){ const k = Math.min(1, (now - fly.t0) / fly.ms), e = ease(k); const lz = Math.log(fly.from.z) + (Math.log(fly.to.z) - Math.log(fly.from.z)) * e; cam.z = Math.exp(lz); cam.x = fly.from.x + (fly.to.x - fly.from.x) * e; cam.y = fly.from.y + (fly.to.y - fly.from.y) * e; if (k >= 1) fly = null; }
+  const tm = TIMES[time];
+  c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, tm.top); bg.addColorStop(1, tm.bot); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  if (tm.glow){ const g = c.createRadialGradient(W/2, H * 1.15, 0, W/2, H * 1.15, H * .95); g.addColorStop(0, tm.glow); g.addColorStop(1, 'transparent'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  // far dust with parallax
+  for (const d of DUST){
+    const x = (d.x - cam.x * d.z) * Math.min(cam.z, 1.4) * .6 + W/2, y = (d.y - cam.y * d.z) * Math.min(cam.z, 1.4) * .6 + H/2;
+    if (x < -5 || y < -5 || x > W + 5 || y > H + 5) continue;
+    c.globalAlpha = (.25 + .3 * Math.sin(now / 1100 + d.p)) * tm.star; c.fillStyle = '#fff'; c.fillRect(x, y, d.r, d.r);
+  }
+  // bridges between related galaxies
+  const bridge = [['travel','life'],['work','study'],['work','life']];
+  c.setLineDash([2, 10]); c.lineWidth = 1;
+  bridge.forEach(([a, b]) => { const A = GALAXIES.find(g => g.id === a), B = GALAXIES.find(g => g.id === b); const [x1, y1] = w2s(A.x, A.y), [x2, y2] = w2s(B.x, B.y); c.globalAlpha = .12; c.strokeStyle = '#C9D4FF'; c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo((x1 + x2)/2, (y1 + y2)/2 - 60 * cam.z, x2, y2); c.stroke(); });
+  c.setLineDash([]);
+  // galaxies: nebula + spiral dust
+  GALAXIES.forEach((G, gi) => {
+    const [gx, gy] = w2s(G.x, G.y), R = 330 * cam.z, on = curG === G.id, hv = hoverG === G.id && level === 'sky';
+    const neb = c.createRadialGradient(gx, gy, 0, gx, gy, R); neb.addColorStop(0, hexA(G.color, hv ? .26 : .17)); neb.addColorStop(.45, hexA(G.color, .07)); neb.addColorStop(1, 'transparent');
+    c.globalAlpha = level === 'sky' || on ? 1 : .45; c.fillStyle = neb; c.beginPath(); c.ellipse(gx, gy, R, R * .7, 0, 0, Math.PI * 2); c.fill();
+    GAL_DUST[gi].forEach(d => { const [x, y] = w2s(d.x, d.y); c.globalAlpha = (.18 + .3 * Math.sin(now / 900 + d.p)) * (level === 'sky' || on ? 1 : .5) * tm.star; c.fillStyle = G.color; c.fillRect(x, y, d.r * Math.min(1.6, cam.z * 1.4), d.r * Math.min(1.6, cam.z * 1.4)); });
+    // name
+    const nameA = Math.max(0, Math.min(1, (2.1 - cam.z) / .8));
+    if (nameA > 0){
+      const cnt = MAPS.filter(m => m.g === G.id).length;
+      c.globalAlpha = nameA * (hv ? 1 : .85); c.fillStyle = '#E9ECF2'; c.textAlign = 'center'; c.font = `600 ${Math.max(14, 15 * Math.min(1.3, cam.z * 1.8))}px "Gowun Batang", serif`;
+      c.fillText(G.name, gx, gy - R * .86); c.font = '12px "Noto Sans KR"'; c.globalAlpha = nameA * .6; c.fillText(`별자리 ${cnt}개`, gx, gy - R * .86 + 18);
+    }
+  });
+  // sample nebula
+  { const [sx, sy] = w2s(0, -640), R = 210 * cam.z; c.globalAlpha = .5; c.setLineDash([3, 6]); c.strokeStyle = 'rgba(233,236,242,.25)'; c.beginPath(); c.ellipse(sx, sy, R, R * .4, 0, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
+    c.textAlign = 'center'; c.fillStyle = '#E9ECF2'; c.font = '600 13px "Gowun Batang", serif'; c.globalAlpha = .6; c.fillText('예시 성운', sx, sy - R * .4 - 8);
+    c.font = '12px "Noto Sans KR"'; c.globalAlpha = .45; SAMPLES.forEach((s, i) => { const a = i / SAMPLES.length * Math.PI * 2; c.fillText('· ' + s, sx + Math.cos(a) * R * .62, sy + Math.sin(a) * R * .22 + 4); }); }
+  // constellations
+  const rec = recent();
+  MAPS.forEach(m => {
+    const [mx, my] = w2s(m.x, m.y), s = m.size * cam.z, G = GALAXIES.find(g => g.id === m.g);
+    if (mx < -s * 2 || my < -s * 2 || mx > W + s * 2 || my > H + s * 2) return;
+    const fresh = Math.max(.35, 1 - m.days / 40), dimmed = (curG && m.g !== curG && level !== 'sky') || (query && !matches(m));
+    const focus = curM === m, hv = hoverM === m;
+    const a = (dimmed ? .22 : 1) * (focus || hv ? 1 : .55 + .45 * fresh);
+    const col = G ? G.color : '#C9D4FF';
+    // lines
+    c.globalAlpha = a * (focus ? .75 : .42); c.strokeStyle = focus ? '#F2F4FF' : col; c.lineWidth = focus ? 1.4 : 1;
+    c.beginPath(); m.edges.forEach(([p, q]) => { c.moveTo(mx + p[0] * s, my + p[1] * s); c.lineTo(mx + q[0] * s, my + q[1] * s); }); c.stroke();
+    // stars
+    m.stars.forEach((st, i) => {
+      const x = mx + st.p[0] * s, y = my + st.p[1] * s;
+      const r = (st.d === 0 ? 3.6 : st.d === 1 ? 2.5 : 1.6) * Math.min(1.8, .7 + cam.z * .45);
+      const tw = .75 + .25 * Math.sin(now / (500 + i * 37) + i * 2.1) * fresh;
+      const sc = st.d === 0 ? (m === rec ? '#FFD98A' : '#FFFFFF') : st.d === 1 ? PAL[st.l1 % PAL.length] : '#DDE3F0';
+      c.globalAlpha = a * tw * (query && st.t.includes(query) ? 1 : 1);
+      if (st.d <= 1){ const g = c.createRadialGradient(x, y, 0, x, y, r * 4.5); g.addColorStop(0, hexA(sc, .5 * a)); g.addColorStop(1, 'transparent'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 4.5, 0, Math.PI * 2); c.fill(); }
+      if (query && st.t.includes(query)){ c.strokeStyle = '#FFD98A'; c.lineWidth = 1.2; c.globalAlpha = .9; c.beginPath(); c.arc(x, y, r * 3 + 2 * Math.sin(now / 200), 0, Math.PI * 2); c.stroke(); }
+      c.globalAlpha = a * tw; c.fillStyle = sc; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+      // branch labels when close
+      if ((focus && cam.z > 2.2 && st.d >= 1) || (cam.z > 3.6 && st.d === 1 && !dimmed)){
+        c.globalAlpha = Math.min(1, (cam.z - 2.2) / 1) * (st.d === 1 ? .95 : .7); c.fillStyle = st.d === 1 ? sc : '#C9D0DE';
+        c.font = `${st.d === 1 ? 500 : 400} ${st.d === 1 ? 12.5 : 11}px "Noto Sans KR"`; c.textAlign = st.p[0] >= 0 ? 'left' : 'right';
+        c.fillText(st.t, x + (st.p[0] >= 0 ? 9 : -9), y + 4);
+      }
+    });
+    // title
+    const tA = Math.max(0, Math.min(1, (cam.z - .28) / .35)) * (cam.z < .7 ? .7 : 1);
+    if (tA > 0){
+      c.textAlign = 'center'; c.globalAlpha = tA * (dimmed ? .3 : focus || hv ? 1 : .82); c.fillStyle = '#F2F4FF';
+      c.font = `600 ${Math.min(17, 11 + cam.z * 2.2)}px "Gowun Batang", serif`; c.fillText(m.title, mx, my + s * 1.05 + 16);
+      if (cam.z > 1.1){ c.font = '11px "Noto Sans KR"'; c.globalAlpha *= .6; c.fillText(`${m.stars.length}가지 · ${m.days === 0 ? '오늘' : m.days === 1 ? '어제' : m.days + '일 전'}${m === rec ? ' · 이어서' : ''}`, mx, my + s * 1.05 + 32); }
+    }
+    if (hv && !focus){ c.globalAlpha = .35; c.strokeStyle = '#F2F4FF'; c.setLineDash([2, 5]); c.beginPath(); c.arc(mx, my, s * 1.25, 0, Math.PI * 2); c.stroke(); c.setLineDash([]); }
+  });
+  // births & meteors
+  births = births.filter(b => { const k = Math.min(1, (now - b.t0) / 1100), e = ease(k); const [tx, ty] = w2s(b.m.x, b.m.y); const x = b.sx + (tx - b.sx) * e, y = b.sy + (ty - b.sy) * e - Math.sin(e * Math.PI) * 120; c.globalAlpha = 1; const g = c.createRadialGradient(x, y, 0, x, y, 26); g.addColorStop(0, 'rgba(255,217,138,.9)'); g.addColorStop(1, 'transparent'); c.fillStyle = g; c.beginPath(); c.arc(x, y, 26, 0, Math.PI*2); c.fill(); return k < 1; });
+  meteors = meteors.filter(mt => { const k = Math.min(1, (now - mt.t0) / 900); const x = mt.x0 + (mt.x1 - mt.x0) * k, y = mt.y0 + (mt.y1 - mt.y0) * k; const tail = c.createLinearGradient(x, y, x - 160, y - 90); tail.addColorStop(0, 'rgba(255,255,255,.95)'); tail.addColorStop(1, 'transparent'); c.globalAlpha = 1 - k * .3; c.strokeStyle = tail; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 160, y - 90); c.stroke(); if (k >= 1 && mt.done){ mt.done(); } return k < 1; });
+  c.globalAlpha = 1;
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+/* ---------- UI state ---------- */
+function crumb(){
+  const G = GALAXIES.find(g => g.id === curG), parts = ['<a data-go="sky">하늘</a>'];
+  if (G) parts.push(level === 'map' ? `<a data-go="gal">${G.name}</a>` : `<b>${G.name}</b>`);
+  else if (curM) parts.push('<span>떠돌이 별</span>');
+  if (curM) parts.push(`<b>${curM.title}</b>`);
+  $('crumb').innerHTML = parts.join(' › ');
+  $('crumb').querySelectorAll('a').forEach(a => a.onclick = () => a.dataset.go === 'sky' ? goSky() : goGal(curG));
+}
+function goSky(){ level = 'sky'; curG = null; curM = null; flyTo(0, -40 + BAR / homeZ(), homeZ()); $('panel').classList.remove('on'); $('galpanel').classList.remove('on'); crumb(); greet(); }
+function goGal(id){
+  const G = GALAXIES.find(g => g.id === id); if (!G) return goSky();
+  level = 'gal'; curG = id; curM = null; { const z = Math.min(W / 950, (H - 170) / 760); flyTo(G.x + 60 / z, G.y + BAR / z, z); } $('panel').classList.remove('on');
+  const list = MAPS.filter(m => m.g === id).sort((a, b) => a.days - b.days);
+  $('gTitle').textContent = G.name; $('gDesc').textContent = G.desc + ` · 별자리 ${list.length}개`;
+  $('gList').innerHTML = list.map((m, i) => `<a data-i="${MAPS.indexOf(m)}">${SHAPES[m.shape] && mode === 'shape' ? '✦' : '·'} ${m.title} <span style="color:var(--dim);font-size:11.5px">${m.stars.length}가지 · ${m.days === 0 ? '오늘' : m.days + '일 전'}</span></a>`).join('<br>');
+  $('gList').querySelectorAll('a').forEach(a => a.onclick = () => goMap(MAPS[+a.dataset.i]));
+  $('galpanel').classList.add('on'); crumb();
+}
+function goMap(m){
+  level = 'map'; curM = m; curG = m.g; { const z = Math.min(W / (m.size * 5.2), (H - 170) / (m.size * 3.6)); flyTo(m.x + m.size * .35, m.y + m.size * .25 + BAR / z, z); }
+  $('galpanel').classList.remove('on');
+  const G = GALAXIES.find(g => g.id === m.g);
+  $('pGal').textContent = G ? G.name : '떠돌이 별 · 아직 은하 없음';
+  $('pTitle').textContent = m.title;
+  $('pMeta').textContent = `${m.stars.length}가지 · ${m.days === 0 ? '오늘 고침' : m.days === 1 ? '어제 고침' : m.days + '일 전 고침'} · 모양: ${mode === 'tree' || m.shape === 'tree' ? '가지 구조' : SHAPES[m.shape].name}`;
+  $('pList').innerHTML = m.tree.c.map((k, i) => `<li><span style="background:${PAL[i % PAL.length]}"></span>${k.t}${k.c.length ? `<small>${k.c.map(x => x.t).join(' · ')}</small>` : ''}</li>`).join('');
+  $('pShapes').innerHTML = Object.entries(SHAPES).map(([k, v]) => `<button data-s="${k}" aria-pressed="${k === m.shape}">${v.name}</button>`).join('') + `<button data-s="tree" aria-pressed="${m.shape === 'tree'}">가지 구조</button>`;
+  $('pShapes').querySelectorAll('button').forEach(b => b.onclick = () => { m.shape = b.dataset.s; buildStars(m); goMap(m); });
+  $('pGalSel').innerHTML = GALAXIES.map(g => `<option value="${g.id}" ${g.id === m.g ? 'selected' : ''}>${g.name}</option>`).join('') + `<option value="" ${!m.g ? 'selected' : ''}>은하 없이 두기</option>`;
+  $('pGalSel').onchange = e => { m.g = e.target.value || null; placeAll(); toast(`'${m.title}'을(를) ${e.target.selectedOptions[0].text}(으)로 옮겼어요`); goMap(m); };
+  $('panel').classList.add('on'); crumb();
+}
+$('pOpen').onclick = () => toast(`'${curM.title}' 맵을 열어요 — 별자리가 펼쳐지며 맵으로 바뀌는 전환이 들어갈 자리예요`);
+function greet(){
+  const d = new Date(), h = d.getHours(), mm = String(d.getMinutes()).padStart(2, '0');
+  const lab = TIMES[time];
+  $('hello').firstChild.textContent = `${lab.greet} ${h % 12 || 12}시 ${mm}분, ${lab.label}`;
+}
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
+
+/* ---------- pointer ---------- */
+function hit(x, y){
+  const [wx, wy] = s2w(x, y);
+  const m = MAPS.find(m => Math.hypot(m.x - wx, m.y - wy) < m.size * 1.25 && (cam.z > .55 || level !== 'sky'));
+  const g = GALAXIES.find(g => Math.hypot((g.x - wx), (g.y - wy) / .7) < 330);
+  return {m, g};
+}
+let drag = null;
+cv.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => {
+  if (drag){ const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; if (drag.moved){ fly = null; cam.x = drag.cx - dx / cam.z; cam.y = drag.cy - dy / cam.z; } return; }
+  const h = hit(e.clientX, e.clientY);
+  hoverM = level === 'sky' && cam.z < .9 ? null : h.m || null; hoverG = h.g ? h.g.id : null;
+  cv.style.cursor = hoverM || (level === 'sky' && hoverG) ? 'pointer' : 'grab';
+});
+cv.addEventListener('pointerup', e => {
+  const d = drag; drag = null; if (d && d.moved) return;
+  const h = hit(e.clientX, e.clientY);
+  if (level === 'sky'){ if (h.g) goGal(h.g.id); else if (h.m) goMap(h.m); return; }
+  if (h.m){ if (h.m === curM) $('pOpen').click(); else goMap(h.m); return; }
+  if (level === 'map') goGal(curG); else if (h.g && h.g.id !== curG) goGal(h.g.id); else goSky();
+});
+cv.addEventListener('wheel', e => { e.preventDefault(); fly = null; const [wx, wy] = s2w(e.clientX, e.clientY); const z = Math.max(.25, Math.min(8, cam.z * Math.exp(-e.deltaY * .0015))); cam.z = z; const [nx, ny] = s2w(e.clientX, e.clientY); cam.x += wx - nx; cam.y += wy - ny; }, {passive: false});
+
+/* ---------- keyboard ---------- */
+addEventListener('keydown', e => {
+  if (e.target === $('q')){ if (e.key === 'Escape') $('q').blur(); return; }
+  if (e.key === '/'){ e.preventDefault(); $('q').focus(); return; }
+  if (e.key === 'Escape'){ if (level === 'map') curG ? goGal(curG) : goSky(); else if (level === 'gal') goSky(); return; }
+  if (e.key === '+' || e.key === '='){ flyTo(cam.x, cam.y, cam.z * 1.4, 300); return; }
+  if (e.key === '-'){ flyTo(cam.x, cam.y, cam.z / 1.4, 300); return; }
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+    const dir = e.key === 'ArrowRight' ? 1 : -1;
+    if (level === 'sky' || (level === 'gal' && false)){ const i = GALAXIES.findIndex(g => g.id === curG); goGal(GALAXIES[(i + dir + GALAXIES.length) % GALAXIES.length].id); return; }
+    const list = MAPS.filter(m => m.g === curG).sort((a, b) => a.days - b.days); if (!list.length) return;
+    const i = list.indexOf(curM); goMap(list[(i + dir + list.length) % list.length]); return;
+  }
+  if (e.key === 'Enter'){ if (level === 'map') $('pOpen').click(); else if (level === 'gal'){ const list = MAPS.filter(m => m.g === curG).sort((a, b) => a.days - b.days); if (list[0]) goMap(list[0]); } else goMap(recent()); }
+});
+
+/* ---------- the bar: find + new star ---------- */
+const guessGal = t => GALAXIES.find(g => g.kw.test(t));
+$('q').addEventListener('input', e => {
+  query = e.target.value.trim();
+  if (!query){ $('hint').textContent = '적으면 관련된 별이 빛나요 · Enter로 어울리는 은하에 새 별을 띄워요'; return; }
+  const hits = MAPS.filter(matches), G = guessGal(query);
+  $('hint').innerHTML = (hits.length ? `<b>별자리 ${hits.length}개</b>가 빛나요 (${hits.slice(0, 3).map(m => m.title).join(', ')}) · ` : '') + `Enter: <b>${G ? G.name : '떠돌이 별'}</b>에 새 별 '${query}' 띄우기 · 모양은 ${SHAPES[guessShape(query)].name}`;
+});
+function newStar(){
+  const t = $('q').value.trim(); if (!t){ $('q').focus(); return; }
+  const G = guessGal(t), m = {title: t, g: G ? G.id : null, days: 0, shape: guessShape(t), tree: T(t)};
+  MAPS.push(m); placeAll();
+  const r = $('q').getBoundingClientRect(); births.push({m, sx: r.left + r.width/2, sy: r.top, t0: performance.now()});
+  $('q').value = ''; query = ''; $('hint').textContent = `새 별 '${t}'을(를) ${G ? G.name : '떠돌이 별 자리'}에 띄웠어요. 열면 이 한 줄이 중심 주제예요.`;
+  setTimeout(() => goMap(m), 700);
+}
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing){ e.preventDefault(); newStar(); } });
+$('bNew').onclick = newStar;
+$('bBlank').onclick = () => toast('빈 맵이 열려요 — 하늘에는 이름 없는 새 별이 하나 생겨요');
+$('bMeteor').onclick = () => {
+  const m = {title: '가져온 맵 · Gemini', g: null, days: 0, shape: 'star', tree: T('가져온 맵 · Gemini', T('요약'), T('핵심 1', T('근거')), T('핵심 2'), T('할 일'))};
+  MAPS.push(m); placeAll(); const [tx, ty] = w2s(m.x, m.y);
+  meteors.push({x0: tx - 420, y0: ty - 260, x1: tx, y1: ty, t0: performance.now(), done: () => goMap(m)});
+  toast('유성처럼 떨어진 맵은 일단 떠돌이 별로 두고, 어울리는 은하를 제안해요');
+};
+
+/* ---------- toggles ---------- */
+function seg(id, fn){ $(id).querySelectorAll('button').forEach(b => b.onclick = () => { $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); fn(b.dataset.v); }); }
+seg('modeSeg', v => { mode = v; MAPS.forEach(buildStars); if (curM) goMap(curM); });
+seg('timeSeg', v => { time = v; greet(); });
+$('timeSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === time));
+$('notesBtn').onclick = () => $('notes').classList.toggle('on');
+
+greet(); crumb(); cam.z = homeZ() * .6; cam.y = -40 + BAR / homeZ(); flyTo(0, -40 + BAR / homeZ(), homeZ(), 1400);
+window.__sky = {goGal, goMap, goSky, MAPS};
+})();
+</script>
+</body>
+</html>

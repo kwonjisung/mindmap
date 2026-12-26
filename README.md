@@ -94,3 +94,8 @@ Ctrl(⌘), Shift, Alt를 잠깐 누르고 있으면 그 키와 함께 쓸 수 �
 `index.html`을 브라우저로 열면 됩니다. GitHub Pages를 켜면(Settings → Pages → `main` 브랜치) 링크로도 쓸 수 있습니다.
 
 PDF 생성에는 [jsPDF](https://github.com/parallax/jsPDF) 2.5.1(cdnjs), 글꼴은 Google Fonts(Noto Sans KR, Nanum Gothic, IBM Plex Sans KR, Gowun Dodum, Do Hyeon, Jua, Nanum Myeongjo, Nanum Pen Script)를 씁니다.
+
+## 시안 (drafts)
+
+- `drafts/start-screens.html` — 인트로 다음 시작 화면 시안 5가지 (밤의 책상 · 씨앗 심기 · 생각의 별자리 · 생각의 서재 · 한 문장으로)
+- `drafts/sky-start.html` — 선택한 3번 '생각의 별자리' 상세 초안: 은하(그룹) 확대, 주제 그림·가지 구조 별자리, 입력줄 하나로 찾기와 새 별 띄우기, 설계 노트
